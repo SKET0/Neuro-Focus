@@ -1,5 +1,5 @@
 // Teacher class management: Home (#home), the Classes page (#classes), one class at a time with tabs
-// (Posts, Assignments, Quizzes, Live focus, then Master list, Attendance, History, Settings), live sessions, the class master
+// (Live focus, Assessments, Students, Sessions, Settings), live sessions, the class master
 // list, removing students from a session or the class, and class settings. Live sessions are
 // saved (class_sessions) so attendance can be taken; teacher-attendance.js shows it.
 // Live updates use private Supabase Realtime class channels (class-live.js).
@@ -20,8 +20,9 @@ if (app) {
   const liveKey = `neuroFocusLiveSession:${app.user.id}`;
   // "attendance" is the Sessions tab (each live session with its attendance and focus); the old
   // History tab was merged into it, so links to "history" open Sessions.
-  const TABS = ["live", "posts", "assignments", "quizzes", "students", "attendance", "settings"];
-  const TAB_NAMES = { live: "Live focus", posts: "Posts", assignments: "Assignments", quizzes: "Quizzes", students: "Students", attendance: "Sessions", settings: "Settings" };
+  // "quizzes" is the Assessments tab (monitored assessments); its name in links stays "quizzes".
+  const TABS = ["live", "quizzes", "students", "attendance", "settings"];
+  const TAB_NAMES = { live: "Live focus", quizzes: "Assessments", students: "Students", attendance: "Sessions", settings: "Settings" };
   const tabFor = (name) => (name === "history" ? "attendance" : name);
   const REMOVED_NOTICE_MS = 2 * 60 * 1000; // removed students are told within this window
   const SHARING_STALE_MS = 6000;
@@ -42,7 +43,6 @@ if (app) {
   // Sidebar entry for each page; a class page marks its own class in the sidebar's class list.
   const NAV_FOR_VIEW = { list: "classes", "all-students": "all-students", report: "attendance-report" };
   let tab = "live";
-  // A class opens on Live focus while its session is live, otherwise on Posts.
   // A class opens on Live focus, the main feature (its board explains how to start a session).
   const defaultTab = () => "live";
   let hasClassSettings = true;     // false until the class management SQL has been run
@@ -596,7 +596,7 @@ if (app) {
     const pct = (value) => (value === null || value === undefined ? "—" : `${value}%`);
     stat("Attendance", facts ? pct(facts.rate) : "…", facts?.rate !== null && facts?.rate !== undefined && facts.rate < 75 ? "low" : "");
     stat("Focus", facts ? pct(facts.focus) : "…");
-    stat("To mark", facts ? String(facts.marking || 0) : "…", facts?.marking ? "due" : "");
+    stat("Students", String(item.memberCount || 0));
 
     const foot = make("div", "tclass-foot");
     const openButton = make("button", "btn-action", "Open class");
@@ -911,7 +911,7 @@ if (app) {
     }
   }
 
-  // Breadcrumb trail in the header: Home / Classes / Biology / Posts. Every part but the last is a link.
+  // Breadcrumb trail in the header: Home / Classes / Biology / Live focus. Every part but the last is a link.
   function renderCrumbs(trail) {
     const nav = $("#crumbs");
     const focusedLabel = nav.contains(document.activeElement) ? document.activeElement.textContent : null;

@@ -5,6 +5,7 @@
 import { themeColor, withAlpha } from "../shared/appearance.js";
 import { normalizeReading, describeReading, sampleKind, SCORE_BANDS } from "../shared/tracking-states.js";
 import { paintAvatar } from "../shared/avatars.js";
+import { openTeacherCompanion, updateTeacherCompanion } from "./teacher-companion.js";
 
 const HISTORY = 30;      // points kept on the attention curve
 const HEAT_COLUMNS = 20; // readings shown in the heatmap
@@ -368,6 +369,7 @@ function render() {
 
   renderBoard();
   renderHeatmap();
+  updateCompanion(latest === undefined || !active.length ? null : Math.round(latest));
   if (chart) {
     chart.data.labels = labels;
     chart.data.datasets[0].data = classHistory;
@@ -375,6 +377,20 @@ function render() {
     chart.update("none");
   }
 }
+
+// The pop-out companion (teacher-companion.js): the same students, the ones to check first.
+function updateCompanion(average) {
+  const states = new Map(students.map((student) => [student.id, boardState(student)]));
+  const sorted = [...students].sort((a, b) => states.get(a.id).order - states.get(b.id).order
+    || (a.score ?? 101) - (b.score ?? 101) || a.name.localeCompare(b.name));
+  updateTeacherCompanion({
+    live: sessionLive,
+    className: selectedClassName(),
+    average,
+    students: sorted.map((student) => ({ id: student.id, name: student.name, score: student.score, text: states.get(student.id).text, group: states.get(student.id).group }))
+  });
+}
+$("#companionOpen")?.addEventListener("click", () => { void openTeacherCompanion(); });
 
 // One student's state on the board, and the line under their name.
 function boardState(student) {

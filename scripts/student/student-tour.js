@@ -83,7 +83,7 @@ if (app && document.querySelector("#view-dashboard")) {
       buttons: [{ label: "Finish", primary: true, run: (tour) => tour.end(true) }]
     } : {
       title: "Join your first class",
-      text: "Ask your teacher for the join code. Once you’re in, you’ll see their posts, assignments, quizzes and live sessions.",
+      text: "Ask your teacher for the join code. Once you’re in, you’ll see their live sessions and assessments.",
       before: onHome,
       buttons: [
         { label: "Later", run: (tour) => tour.end(true) },

@@ -615,3 +615,48 @@ button.code-chip:hover { background: color-mix(in srgb, var(--accent) 14%, trans
 .class-hero .class-initial { display: none; }
 .session-control { flex-direction: row; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .session-control small { flex-basis: 100%; }
+
+/* ---------- Minimal monitoring look (Live focus) ----------
+   The board reads as one calm list: the students who need a check come first and are the only
+   rows with colour behind them. Trends are folded away under the list. */
+.live-summary-bar { background: var(--surface); }
+.lsb-label { font-weight: 600; letter-spacing: 0.5px; }
+.lsb-metric strong { font-weight: 600; }
+
+.live-board { display: flex; flex-direction: column; gap: 0; }
+.live-tile {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(80px, 160px) 52px; align-items: center; gap: 14px;
+  padding: 10px 10px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent;
+}
+.live-tile:last-child { border-bottom: 0; }
+.live-tile .lt-top { display: contents; }
+.live-tile .lt-avatar { width: 32px; height: 32px; font-size: 11px; }
+.live-tile .lt-spark { order: 3; height: 18px; margin-top: 0; }
+.live-tile .lt-score { order: 4; font-size: 16px; font-weight: 600; text-align: right; }
+.live-tile .lt-status { -webkit-line-clamp: 1; }
+.live-tile[data-flagged] {
+  border-color: var(--border); border-radius: 10px; box-shadow: none;
+  background: color-mix(in srgb, var(--red) 8%, transparent);
+}
+.live-tile[data-flagged] .lt-score { color: var(--danger-text); }
+
+.live-trends { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.live-trends > summary {
+  display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; cursor: pointer; list-style: none;
+  font-size: 14px; font-weight: 600; color: var(--text-main);
+}
+.live-trends > summary::-webkit-details-marker { display: none; }
+.live-trends > summary::after { content: "Show"; margin-left: auto; font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
+.live-trends[open] > summary::after { content: "Hide"; }
+.live-trends > summary small { font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.live-trends > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 14px; }
+.live-trends[open] { padding: 0 16px 16px; }
+.live-trends[open] > summary { padding-left: 2px; padding-right: 2px; }
+.live-trends > :not(summary) + :not(summary) { margin-top: 16px; }
+.live-trends[hidden] { display: none; }
+#overview[data-live="false"] .live-trends { display: none; }
+
+@media (max-width: 640px) {
+  .live-tile { grid-template-columns: 32px minmax(0, 1fr) 44px; }
+  .live-tile .lt-spark { display: none; }
+}

@@ -763,13 +763,11 @@
         <div class="class-hub-tabs" role="tablist" aria-label="Class sections">
           <button type="button" role="tab" id="classTabOverview" data-class-tab="overview" aria-selected="true" aria-controls="classPanelOverview"><svg class="icon"><use href="#i-grid"/></svg>Overview</button>
           <button type="button" role="tab" id="classTabLive" data-class-tab="live" aria-selected="false" aria-controls="classPanelLive" tabindex="-1"><svg class="icon"><use href="#i-video"/></svg>Live focus<span class="tab-live" id="classTabLiveDot" hidden><span class="live-dot"></span><span class="sr-only">, live now</span></span></button>
-          <button type="button" role="tab" id="classTabPosts" data-class-tab="posts" aria-selected="false" aria-controls="classPanelPosts" tabindex="-1"><svg class="icon"><use href="#i-megaphone"/></svg>Posts</button>
-          <button type="button" role="tab" id="classTabAssignments" data-class-tab="assignments" aria-selected="false" aria-controls="classPanelAssignments" tabindex="-1"><svg class="icon"><use href="#i-assignment"/></svg>Assignments<span class="tab-count" id="classTabAssignmentsCount" hidden></span></button>
-          <button type="button" role="tab" id="classTabQuizzes" data-class-tab="quizzes" aria-selected="false" aria-controls="classPanelQuizzes" tabindex="-1"><svg class="icon"><use href="#i-quiz"/></svg>Quizzes<span class="tab-live" id="classTabQuizzesDot" hidden><span class="live-dot"></span><span class="sr-only">, a quiz is open</span></span></button>
+          <button type="button" role="tab" id="classTabQuizzes" data-class-tab="quizzes" aria-selected="false" aria-controls="classPanelQuizzes" tabindex="-1"><svg class="icon"><use href="#i-quiz"/></svg>Assessments<span class="tab-live" id="classTabQuizzesDot" hidden><span class="live-dot"></span><span class="sr-only">, an assessment is open</span></span></button>
         </div>
 
-        <!-- Overview (student-class-overview.js): where a class opens. The live session, what's still to
-             hand in, the latest posts, open quizzes, the student's own numbers here, and NeuroBuddy. -->
+        <!-- Overview (student-class-overview.js): where a class opens. The live session, open
+             assessments, the student's own numbers here, and NeuroBuddy. -->
         <div class="class-hub-panel" id="classPanelOverview" role="tabpanel" aria-labelledby="classTabOverview">
           <section class="ov-live" id="ovLive" data-state="idle" aria-live="polite" aria-labelledby="ovLiveTitle">
             <span class="next-icon" id="ovLiveIcon" aria-hidden="true"><svg><use href="#i-video"/></svg></span>
@@ -781,11 +779,6 @@
           </section>
 
           <section class="glance class-glance" aria-label="This class at a glance">
-            <article class="glance-tile home-card">
-              <span class="glance-label"><svg class="icon" aria-hidden="true"><use href="#i-assignment"/></svg>To do</span>
-              <b class="glance-value" id="ovDue">—</b>
-              <small class="glance-note" id="ovDueNote">Loading…</small>
-            </article>
             <article class="glance-tile home-card">
               <span class="glance-label"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Attendance</span>
               <b class="glance-value" id="ovAttendance">—</b>
@@ -799,32 +792,12 @@
           </section>
 
           <div class="ov-grid">
-            <section class="panel-card ov-next" aria-labelledby="ovNextTitle">
-              <div class="panel-head">
-                <div>
-                  <h2 class="panel-title" id="ovNextTitle"><span class="chip-icon"><svg><use href="#i-assignment"/></svg></span>Up next</h2>
-                </div>
-                <a class="btn-action" data-ov-tab="assignments" href="#classes">All assignments</a>
-              </div>
-              <ul class="ov-list" id="ovNextList"><li class="empty-state">Loading…</li></ul>
-            </section>
-
-            <section class="panel-card ov-posts" aria-labelledby="ovPostsTitle">
-              <div class="panel-head">
-                <div>
-                  <h2 class="panel-title" id="ovPostsTitle"><span class="chip-icon"><svg><use href="#i-megaphone"/></svg></span>Latest posts</h2>
-                </div>
-                <a class="btn-action" data-ov-tab="posts" href="#classes">All posts</a>
-              </div>
-              <ul class="ov-list" id="ovPostList"><li class="empty-state">Loading…</li></ul>
-            </section>
-
             <section class="panel-card ov-quizzes" aria-labelledby="ovQuizTitle">
               <div class="panel-head">
                 <div>
-                  <h2 class="panel-title" id="ovQuizTitle"><span class="chip-icon"><svg><use href="#i-quiz"/></svg></span>Quizzes</h2>
+                  <h2 class="panel-title" id="ovQuizTitle"><span class="chip-icon"><svg><use href="#i-quiz"/></svg></span>Assessments</h2>
                 </div>
-                <a class="btn-action" data-ov-tab="quizzes" href="#classes">All quizzes</a>
+                <a class="btn-action" data-ov-tab="quizzes" href="#classes">All assessments</a>
               </div>
               <ul class="ov-list" id="ovQuizList"><li class="empty-state">Loading…</li></ul>
             </section>
@@ -842,7 +815,7 @@
               <div class="ov-chips">
                 <button class="chip-button" type="button" data-ov-ask="Explain the main idea of our latest topic simply, with one everyday example: ">Explain a topic</button>
                 <button class="chip-button" type="button" data-ov-ask="Quiz me with 3 quick questions, one at a time, about ">Quiz me</button>
-                <button class="chip-button" type="button" data-ov-ask="I'm stuck getting started on my assignment. Break it into tiny first steps: ">Help me start an assignment</button>
+                <button class="chip-button" type="button" data-ov-ask="I'm stuck getting started. Break this into tiny first steps: ">Help me get started</button>
               </div>
               <button class="btn-action ov-notes" type="button" id="ovNotesButton"><svg class="icon"><use href="#i-note"/></svg>My notes for this class<span id="ovNotesCount"></span></button>
             </section>
@@ -877,47 +850,20 @@
           <div class="stats-slot" id="classTimelineSlot"></div>
         </div>
 
-        <!-- Posts (student-classroom.js): announcements from the teacher -->
-        <div class="class-hub-panel" id="classPanelPosts" role="tabpanel" aria-labelledby="classTabPosts" hidden>
-          <p class="classroom-setup" id="studentPostsSetup" hidden></p>
-          <section class="panel-card" aria-labelledby="studentPostsTitle">
-            <div class="panel-head">
-              <div>
-                <h2 class="panel-title" id="studentPostsTitle"><span class="chip-icon"><svg><use href="#i-megaphone"/></svg></span>Posts</h2>
-              </div>
-            </div>
-            <ul class="post-list" id="studentPostList"><li class="empty-state">Loading…</li></ul>
-          </section>
-        </div>
-
-        <!-- Assignments (student-classroom.js): your teacher's assignments and your own submissions -->
-        <div class="class-hub-panel" id="classPanelAssignments" role="tabpanel" aria-labelledby="classTabAssignments" hidden>
-          <p class="classroom-setup" id="studentAssignmentsSetup" hidden></p>
-          <section class="panel-card" aria-labelledby="studentAssignmentsTitle">
-            <div class="panel-head">
-              <div>
-                <h2 class="panel-title" id="studentAssignmentsTitle"><span class="chip-icon"><svg><use href="#i-assignment"/></svg></span>Assignments <span id="studentAssignmentsInfo"></span></h2>
-                <p class="panel-sub">One file each. You can replace it until the deadline.</p>
-              </div>
-            </div>
-            <ul class="assignment-cards" id="studentAssignmentList"><li class="empty-state">Loading…</li></ul>
-          </section>
-        </div>
-
         <!-- Quizzes (student-quizzes.js): live class quizzes you join and answer -->
         <div class="class-hub-panel" id="classPanelQuizzes" role="tabpanel" aria-labelledby="classTabQuizzes" hidden>
           <p class="classroom-setup" id="studentQuizzesSetup" hidden></p>
           <section class="panel-card" id="studentQuizListCard" aria-labelledby="studentQuizzesTitle">
             <div class="panel-head">
               <div>
-                <h2 class="panel-title" id="studentQuizzesTitle"><span class="chip-icon"><svg><use href="#i-quiz"/></svg></span>Quizzes <span id="studentQuizTips"></span></h2>
+                <h2 class="panel-title" id="studentQuizzesTitle"><span class="chip-icon"><svg><use href="#i-quiz"/></svg></span>Assessments <span id="studentQuizTips"></span></h2>
               </div>
             </div>
             <ul class="assignment-list" id="studentQuizList"><li class="empty-state">Loading…</li></ul>
           </section>
           <section class="panel-card quiz-play" id="studentQuizPlay" hidden aria-labelledby="studentQuizTitle">
-            <button class="text-link back-to-list" type="button" id="studentQuizBack"><svg class="icon"><use href="#i-back"/></svg>All quizzes</button>
-            <h2 class="panel-title" id="studentQuizTitle">Quiz</h2>
+            <button class="text-link back-to-list" type="button" id="studentQuizBack"><svg class="icon"><use href="#i-back"/></svg>All assessments</button>
+            <h2 class="panel-title" id="studentQuizTitle">Assessment</h2>
             <p class="quiz-status" id="studentQuizStatus" aria-live="polite"></p>
             <!-- Quizzes need the camera on (student-quizzes.js): its state and focus show here. -->
             <div class="quiz-camera" id="studentQuizCamera" hidden aria-live="polite"></div>
@@ -1197,7 +1143,7 @@
   <script type="module" src="../scripts/shared/profile.js"></script>
   <script type="module" src="../scripts/shared/account-security.js"></script>
   <script type="module" src="../scripts/student/student-dashboard.js"></script>
-  <script type="module" src="../scripts/student/student-classroom.js"></script>
+  <script type="module" src="../scripts/student/student-class-tabs.js"></script>
   <script type="module" src="../scripts/student/student-class-overview.js"></script>
   <script type="module" src="../scripts/student/student-quizzes.js"></script>
   <script src="../scripts/shared/info-popover.js"></script>

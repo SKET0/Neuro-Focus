@@ -1,4 +1,4 @@
-// Student class page: the Quizzes tab (student-classroom.js switches the tabs). Students join a
+// Student class page: the Assessments tab (student-class-tabs.js switches the tabs). Students join a
 // quiz their teacher has opened, answer each question once and get a summary at the end. The
 // database does the checking and scoring (supabase/migrations/20261011000000_class_quizzes.sql):
 // class members only, one answer per question while it's open, 1 point per correct answer, and
@@ -104,10 +104,10 @@ if (app && document.querySelector("#classPanelQuizzes")) {
     dot.setAttribute("aria-hidden", "true");
     const text = el("span", "quiz-camera-text");
     if (on) {
-      text.append(el("b", "", "Camera on"), ` · ${reading.label}${score}. Your focus is shared with your teacher for this quiz; video never leaves this device.`);
+      text.append(el("b", "", "Camera on"), ` · ${reading.label}${score}. Your focus is shared with your teacher for this assessment; video never leaves this device.`);
       bar.replaceChildren(dot, text);
     } else {
-      text.append(el("b", "", "Camera off"), " · Quizzes need your camera on to join and answer. Only focus numbers are shared, never video.");
+      text.append(el("b", "", "Camera off"), " · Assessments need your camera on to join and answer. Only focus numbers are shared, never video.");
       const button = el("button", "btn-primary", "Turn camera on");
       button.type = "button";
       button.addEventListener("click", async () => {
@@ -163,13 +163,13 @@ if (app && document.querySelector("#classPanelQuizzes")) {
     $("#studentQuizzesSetup").hidden = !missing;
     $("#studentQuizzesSetup").textContent = missing ? QUIZ_SETUP_TEXT : "";
     const list = $("#studentQuizList");
-    if (error) { listSignature = ""; list.replaceChildren(el("li", "empty-state", missing ? "Quizzes appear here once your teacher’s database is updated." : "Couldn’t load quizzes. Refresh to try again.")); return; }
+    if (error) { listSignature = ""; list.replaceChildren(el("li", "empty-state", missing ? "Assessments appear here once your teacher’s database is updated." : "Couldn’t load assessments. Refresh to try again.")); return; }
     // Rebuild only when something changed, so the buttons aren't replaced under the pointer.
     const signature = JSON.stringify(data.map((q) => [q.id, q.status, q.title]));
     if (signature === listSignature) { quizzes = data; return; }
     listSignature = signature;
     quizzes = data;
-    if (!quizzes.length) { list.replaceChildren(el("li", "empty-state", "No quizzes yet. When your teacher opens one, it appears here.")); return; }
+    if (!quizzes.length) { list.replaceChildren(el("li", "empty-state", "No assessments yet. When your teacher opens one, it appears here.")); return; }
     // Open quizzes first, then finished ones.
     const order = { live: 0, lobby: 1, finished: 2 };
     list.replaceChildren(...[...quizzes].sort((a, b) => order[a.status] - order[b.status]).map((quiz) => {
@@ -181,7 +181,7 @@ if (app && document.querySelector("#classPanelQuizzes")) {
       const chip = el("span", "status-chip-sm", STATUS_TEXT[quiz.status]);
       chip.dataset.state = { lobby: "soon", live: "submitted", finished: "marked" }[quiz.status];
       // An open quiz is joined straight from here (the student's own click); a finished one shows results.
-      const button = el("button", quiz.status === "finished" ? "btn-action" : "btn-primary", quiz.status === "finished" ? "Results" : "Join quiz");
+      const button = el("button", quiz.status === "finished" ? "btn-action" : "btn-primary", quiz.status === "finished" ? "Results" : "Join assessment");
       button.type = "button";
       button.setAttribute("aria-label", `${button.textContent}: ${quiz.title}`);
       button.addEventListener("click", () => play(quiz.id, { join: quiz.status !== "finished" }));
@@ -228,7 +228,7 @@ if (app && document.querySelector("#classPanelQuizzes")) {
     if (error) {
       failures += 1;
       if (failures >= 2 || navigator.onLine === false) status("Connection lost · reconnecting… Your answers are safe.");
-      if (error.code === "42501") { $("#studentQuizBody").replaceChildren(el("p", "empty-state", errorText(error, "This quiz isn’t available."))); return; }
+      if (error.code === "42501") { $("#studentQuizBody").replaceChildren(el("p", "empty-state", errorText(error, "This assessment isn’t available."))); return; }
     } else {
       if (failures) status("");
       failures = 0;
@@ -246,14 +246,14 @@ if (app && document.querySelector("#classPanelQuizzes")) {
     if (!state.joined) {
       if (shownKey === "join") return;
       shownKey = "join";
-      status(quiz.status === "lobby" ? "The lobby is open." : "This quiz has already started. You can still join for the remaining questions.");
+      status(quiz.status === "lobby" ? "The lobby is open." : "This assessment has already started. You can still join for the remaining questions.");
       const box = el("div", "quiz-lobby");
-      const joinLabel = cameraOn() ? "Join quiz" : "Turn camera on and join";
+      const joinLabel = cameraOn() ? "Join assessment" : "Turn camera on and join";
       const join = el("button", "btn-primary quiz-join", joinLabel);
       join.type = "button";
       join.addEventListener("click", async () => {
         join.disabled = true;
-        const reset = (message) => { join.disabled = false; join.textContent = cameraOn() ? "Join quiz" : "Turn camera on and join"; status(message); };
+        const reset = (message) => { join.disabled = false; join.textContent = cameraOn() ? "Join assessment" : "Turn camera on and join"; status(message); };
         if (!cameraOn()) {
           join.textContent = "Starting your camera…";
           if (!(await startCamera())) { reset("Your camera didn’t start, so you can’t join yet. Check the camera permission for this site, then try again."); return; }
@@ -267,7 +267,7 @@ if (app && document.querySelector("#classPanelQuizzes")) {
       });
       box.append(
         el("p", "panel-sub", `${quiz.question_count} question${quiz.question_count === 1 ? "" : "s"}${quiz.time_limit_seconds ? ` · ${quiz.time_limit_seconds} s each` : ""} · 1 point per correct answer`),
-        el("p", "panel-sub", "Your camera must stay on during the quiz. Your teacher sees how focused you were on each question (numbers only, never video). Focus never changes your points."),
+        el("p", "panel-sub", "Your camera must stay on during the assessment. Your teacher sees how focused you were on each question (numbers only, never video). Focus never changes your points."),
         join
       );
       $("#studentQuizBody").replaceChildren(box);
@@ -402,15 +402,15 @@ if (app && document.querySelector("#classPanelQuizzes")) {
     const body = $("#studentQuizBody");
     const mine = data.mine || {};
     if (!mine.joined) {
-      status("This quiz has finished.");
-      body.replaceChildren(el("p", "empty-state", "You didn’t take part in this quiz."));
+      status("This assessment has finished.");
+      body.replaceChildren(el("p", "empty-state", "You didn’t take part in this assessment."));
     } else {
-      status(`Quiz finished · you scored ${mine.score} out of ${data.question_count}.`);
+      status(`Assessment finished · you scored ${mine.score} out of ${data.question_count}.`);
       const score = el("div", "class-quiz-score");
       score.append(el("span", "class-quiz-score-num", `${mine.score}`), el("span", "class-quiz-score-of", `out of ${data.question_count}`));
       const focusNote = el("p", "panel-sub", mine.focus === null || mine.focus === undefined
-        ? "Your focus couldn’t be measured during this quiz (your face wasn’t in view)."
-        : `Your focus during this quiz: ${mine.focus}%. Your teacher sees this too; it doesn’t change your points.`);
+        ? "Your focus couldn’t be measured during this assessment (your face wasn’t in view)."
+        : `Your focus during this assessment: ${mine.focus}%. Your teacher sees this too; it doesn’t change your points.`);
       const list = el("ol", "class-quiz-review");
       (mine.questions || []).forEach((q) => {
         const item = el("li", "class-quiz-review-item");
@@ -440,7 +440,7 @@ if (app && document.querySelector("#classPanelQuizzes")) {
       board.append(rows);
       body.append(board);
     } else if (mine.joined && !data.show_leaderboard) {
-      body.append(el("p", "panel-sub", "Your teacher kept the leaderboard private for this quiz."));
+      body.append(el("p", "panel-sub", "Your teacher kept the leaderboard private for this assessment."));
     }
   }
 
@@ -460,6 +460,6 @@ if (app && document.querySelector("#classPanelQuizzes")) {
   // A quiz the teacher opens appears without the student having to refresh.
   window.setInterval(() => { if (active && !playId && document.visibilityState === "visible") void loadQuizzes(); }, 5000);
   document.addEventListener("visibilitychange", () => { if (active && !playId && document.visibilityState === "visible") void loadQuizzes(); });
-  $("#studentQuizTips").append(infoButton("quizzes", "Press Join quiz when your teacher opens one. Your camera must be on to join and answer: your teacher sees how focused you were on each question (numbers only, never video). Each question can be answered once, and the correct answer shows when the question closes. Points are 1 per correct answer; focus never changes them."));
+  $("#studentQuizTips").append(infoButton("quizzes", "Press Join assessment when your teacher opens one. Your camera must be on to join and answer: your teacher sees how focused you were on each question (numbers only, never video). Each question can be answered once, and the correct answer shows when the question closes. Points are 1 per correct answer; focus never changes them."));
   followRoute();
 }

@@ -1,13 +1,13 @@
 // Teacher Home: the page a teacher lands on (unless a live session is running). Kept short on
-// purpose: a banner while a session is live, a welcome with quick actions (go live, post,
-// assignment, quiz), a class switcher (pick a class, see how it's doing, act on it) beside one
+// purpose: a banner while a session is live, a welcome with quick actions (go live, new
+// assessment), a class switcher (pick a class, see how it's doing, act on it) beside one
 // "Needs your attention" list, and insights plus recent activity folded away under "More".
 // Same design as the student Home (styles/home.css).
 //
 // Everything comes from the teacher's own classes, read with their existing access: live sessions
 // (class_sessions), attendance (session_attendance), focus shared during live sessions
-// (attention_sessions), the master lists (class_members), assignments and submissions, quizzes and
-// posts. Nothing is estimated or invented. Class names, online students and the live session come
+// (attention_sessions), the master lists (class_members) and assessments (quizzes). Nothing is
+// estimated or invented. Class names, online students and the live session come
 // from teacher-classes.js; the class pages are opened through its actions.
 import { paintAvatar, avatarUrls, greetingName } from "../shared/avatars.js";
 import { averageFocus, sum, levelFor, compareGroups, TIMES, timeOfDay, measuredSeconds } from "../student/focus-analysis.js";
@@ -70,11 +70,9 @@ if (app && view) {
   const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : null);
   const clock = (iso) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const shortDate = (iso) => new Date(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
-  const dueWhen = (iso) => new Date(iso).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const minutes = (seconds) => (seconds >= 3600 ? `${Math.floor(seconds / 3600)}h ${Math.round((seconds % 3600) / 60)}m` : `${Math.max(1, Math.round(seconds / 60))} min`);
   const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const actions = () => window.neuroFocusTeacherActions || {};
-  const classroom = () => window.neuroFocusClassroom || {};
   const classById = (id) => status.classes.find((item) => item.id === id);
   const className = (id) => classById(id)?.name || "Class";
   const initialOf = (name) => (name.trim()[0] || "C").toUpperCase();
@@ -88,16 +86,6 @@ if (app && view) {
     if (seconds < DAY / 1000) return `${Math.round(seconds / 3600)} h ago`;
     const days = daysAgo(iso);
     return days <= 1 ? "yesterday" : days < 7 ? `${days} days ago` : shortDate(iso);
-  };
-  // Days until a date, by calendar day (so 9 pm tomorrow is "tomorrow", not "in 1 day").
-  const daysUntil = (iso) => {
-    const start = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-    return Math.round((start(new Date(iso)) - start(new Date())) / DAY);
-  };
-  const untilText = (iso) => {
-    if (new Date(iso) < Date.now()) return "Closed";
-    const days = daysUntil(iso);
-    return days <= 0 ? `Today ${clock(iso)}` : days === 1 ? `Tomorrow ${clock(iso)}` : `In ${days} days`;
   };
 
   const lastKeys = new Map();
@@ -123,35 +111,29 @@ if (app && view) {
     loadedFor = key;
     loadedAt = Date.now();
     if (!ids.length) {
-      data = { sessions: [], attendance: [], focus: [], members: [], assignments: [], submissions: [], quizzes: [], posts: [], missing: false, has: { assignments: true, quizzes: true, posts: true } };
+      data = { sessions: [], attendance: [], focus: [], members: [], quizzes: [], missing: false, has: { quizzes: true } };
       loading = false;
       renderAll();
       return;
     }
     const since = new Date(Date.now() - 30 * DAY).toISOString();
     const members = (fields) => supabase.from("class_members").select(`class_id, student_id, profiles(${fields})`).in("class_id", ids);
-    const [sessions, attendance, focus, roster, assignments, submissions, quizzes, posts] = await Promise.all([
+    const [sessions, attendance, focus, roster, quizzes] = await Promise.all([
       supabase.from("class_sessions").select("id, class_id, started_at, ended_at").in("class_id", ids).gte("started_at", since).order("started_at", { ascending: false }).limit(300),
       supabase.from("session_attendance").select("session_id, class_id, student_id, student_name, status").in("class_id", ids).gte("invited_at", since).limit(10000),
       selectWithQuality((quality) => supabase.from("attention_sessions").select(`class_id, class_session_id, student_id, started_at, tracked_seconds, focus_percent, lapses${quality}`).in("class_id", ids).gte("started_at", since).gt("tracked_seconds", 4).limit(10000)),
       members("display_name, avatar_preset, avatar_path").then((result) => (result.error ? members("display_name") : result)),
-      supabase.from("assignments").select("id, class_id, title, due_at, created_at").in("class_id", ids).order("created_at", { ascending: false }).limit(500),
-      supabase.from("assignment_submissions").select("id, assignment_id, class_id, student_id, submitted_at, marked_at").in("class_id", ids).order("submitted_at", { ascending: false }).limit(5000),
-      supabase.from("quizzes").select("id, class_id, title, status, created_at, finished_at").in("class_id", ids).order("created_at", { ascending: false }).limit(300),
-      supabase.from("class_posts").select("id, class_id, title, body, created_at").in("class_id", ids).order("created_at", { ascending: false }).limit(300)
+      supabase.from("quizzes").select("id, class_id, title, status, created_at, finished_at").in("class_id", ids).order("created_at", { ascending: false }).limit(300)
     ]);
     data = {
       sessions: rows(sessions),
       attendance: rows(attendance),
       focus: rows(focus),
       members: rows(roster),
-      assignments: rows(assignments),
-      submissions: rows(submissions),
       quizzes: rows(quizzes),
-      posts: rows(posts),
       missing: missingSql(sessions.error) || missingSql(attendance.error),
-      // Posts, assignments and quizzes need later database updates; without them their items are left out.
-      has: { assignments: !assignments.error && !submissions.error, quizzes: !quizzes.error, posts: !posts.error }
+      // Assessments need a later database update; without it their items are left out.
+      has: { quizzes: !quizzes.error }
     };
     loading = false;
     renderAll();
@@ -176,7 +158,6 @@ if (app && view) {
     return node;
   }
   const memberOf = (studentId) => data?.members.find((m) => m.student_id === studentId);
-  const studentName = (studentId) => memberOf(studentId)?.profiles?.display_name || "A student";
   const studentFace = (studentId) => {
     const profile = memberOf(studentId)?.profiles;
     return face({ name: profile?.display_name, preset: profile?.avatar_preset, path: profile?.avatar_path });
@@ -195,30 +176,12 @@ if (app && view) {
   const attended = (s) => s.present + s.late;
   const counted = (s) => s.present + s.late + s.absent;
 
-  // Submissions still waiting for marks, per assignment (oldest submission first).
-  function toMark() {
-    if (!data?.has.assignments) return [];
-    const waiting = new Map();
-    data.submissions.filter((s) => !s.marked_at).forEach((s) => {
-      if (!waiting.has(s.assignment_id)) waiting.set(s.assignment_id, []);
-      waiting.get(s.assignment_id).push(s);
-    });
-    return data.assignments
-      .filter((a) => waiting.has(a.id))
-      .map((a) => ({ assignment: a, count: waiting.get(a.id).length, oldest: waiting.get(a.id).at(-1).submitted_at }))
-      .sort((a, b) => new Date(a.oldest) - new Date(b.oldest));
-  }
-  const submittedCount = (assignmentId) => (data?.submissions || []).filter((s) => s.assignment_id === assignmentId).length;
-
   // ---------- Opening things (class pages live in teacher-classes.js) ----------
   const later = (run) => requestAnimationFrame(() => requestAnimationFrame(run));
-  function open(kind, classId, extra) {
+  function open(kind, classId) {
     const go = actions().openClass;
     if (!go || !classId) return;
     if (kind === "live") { go(classId, "live"); later(() => $("#sessionToggle")?.focus()); }
-    else if (kind === "post") { go(classId, "posts"); later(() => classroom().newPost?.(extra)); }
-    else if (kind === "assignment") { go(classId, "assignments"); later(() => classroom().newAssignment?.()); }
-    else if (kind === "mark") { go(classId, "assignments"); classroom().openAssignment?.(extra); }
     else if (kind === "quiz") { go(classId, "quizzes"); later(() => { const add = $("#newQuiz"); if (add && !add.disabled) add.click(); }); }
     else if (kind === "class") go(classId, actions().defaultTab?.(classId));
     else go(classId, kind);
@@ -228,9 +191,7 @@ if (app && view) {
   // The class picked in the switcher is offered first.
   const PICK = {
     live: { title: "Go live in…", sub: "Everyone on the class’s master list is invited when you press Start live session." },
-    post: { title: "Post an announcement in…", sub: "Everyone in the class sees it in their Posts tab." },
-    assignment: { title: "New assignment for…", sub: "Students in the class see it in their Assignments tab." },
-    quiz: { title: "New quiz for…", sub: "Students can’t see a quiz until you open its lobby." }
+    quiz: { title: "New assessment for…", sub: "Students can’t see an assessment until you open its lobby." }
   };
   function quickAction(kind) {
     if (kind === "live" && status.live) { open("live", status.live.classId); return; }
@@ -280,14 +241,7 @@ if (app && view) {
     if (!status.classes.length) { lead.textContent = "Welcome! Create your first class to get a join code for your students."; return; }
     const students = sum(status.classes, (c) => c.students);
     const online = sum(status.classes, (c) => c.online);
-    const parts = [students ? `${online} of ${plural(students, "student")} online now` : "No students have joined yet"];
-    if (data) {
-      const marking = sum(toMark(), (m) => m.count);
-      const dueSoon = data.assignments.filter((a) => a.due_at && new Date(a.due_at) > Date.now() && daysUntil(a.due_at) < 7).length;
-      if (marking) parts.push(`${plural(marking, "submission")} to mark`);
-      if (dueSoon) parts.push(`${plural(dueSoon, "deadline")} this week`);
-    }
-    lead.textContent = `${parts.join(" · ")}.`;
+    lead.textContent = students ? `${online} of ${plural(students, "student")} online now.` : "No students have joined yet.";
   }
 
   // ---------- Class switcher ----------
@@ -309,13 +263,6 @@ if (app && view) {
     const last = data.sessions.find((s) => s.class_id === item.id && s.ended_at);
     const lastDone = last ? finished.find((s) => s.id === last.id) : null;
     const focusRows = data.focus.filter((f) => f.class_id === item.id);
-    const marking = toMark().filter((m) => m.assignment.class_id === item.id);
-    const now = Date.now();
-    const upcoming = data.assignments
-      .filter((a) => a.class_id === item.id && a.due_at && new Date(a.due_at) > now - DAY && new Date(a.due_at) < now + 14 * DAY)
-      .sort((a, b) => new Date(a.due_at) - new Date(b.due_at))
-      .slice(0, 3)
-      .map((a) => ({ id: a.id, title: a.title, due: a.due_at, submitted: submittedCount(a.id) }));
     const quizzes = data.quizzes.filter((q) => q.class_id === item.id && q.status !== "finished").slice(0, 2).map((q) => ({ id: q.id, title: q.title, status: q.status }));
     return {
       item, live,
@@ -324,10 +271,7 @@ if (app && view) {
       sessions: finished.length,
       last: last ? { at: last.started_at, attended: lastDone ? attended(lastDone) : 0, counted: lastDone ? counted(lastDone) : 0 } : null,
       focus: averageFocus(focusRows),
-      marking: sum(marking, (m) => m.count),
-      markingFirst: marking[0]?.assignment.id || null,
-      markingAssignments: marking.length,
-      upcoming, quizzes,
+      quizzes,
       has: data.has
     };
   }
@@ -471,65 +415,34 @@ if (app && view) {
         note: facts.sessions ? `${plural(facts.sessions, "session")} · 30 days` : "After your first live session", tab: () => open("attendance", item.id) }),
       stat({ key: "s-focus", label: "Focus", value: facts.focus === null || facts.focus === undefined ? dash : `${facts.focus}%`, visual: meter,
         note: facts.focus === null || facts.focus === undefined ? "Shared in live sessions" : levelFor(facts.focus).label, tab: () => open("history", item.id) }),
-      stat({ key: "s-mark", label: "To mark", value: facts.loading ? "…" : String(facts.marking || 0), tone: facts.marking ? "amber" : "",
-        note: facts.marking ? `${plural(facts.markingAssignments, "assignment")}` : "All caught up",
-        tab: () => (facts.markingFirst ? open("mark", item.id, facts.markingFirst) : open("assignments", item.id)) }),
       stat({ key: "s-students", label: "Students", value: String(item.students), note: item.students ? `${item.online} online` : "Share the join code", tab: () => open("students", item.id) })
     );
 
-    // What's coming up in this class
-    const next = el("div", "cs-next");
-    next.append(el("h4", "", "Coming up"));
-    const list = el("ul");
-    (facts.upcoming || []).forEach((a) => {
-      const li = el("li");
-      const row = el("button", "cs-next-item");
-      row.type = "button";
-      row.dataset.focusKey = `due-${a.id}`;
-      const closed = new Date(a.due) < Date.now();
-      row.dataset.state = closed ? "closed" : daysUntil(a.due) <= 1 ? "soon" : "";
-      const date = el("span", "date-block");
-      const d = new Date(a.due);
-      date.append(el("small", "", d.toLocaleDateString([], { month: "short" })), el("b", "", String(d.getDate())));
-      const text = el("span", "cs-next-text");
-      text.append(el("b", "", a.title), el("small", "", `${a.submitted}${item.students ? ` of ${item.students}` : ""} handed in`));
-      const progress = el("span", "upcoming-progress");
-      progress.style.setProperty("--p", `${item.students ? Math.min(100, Math.round((a.submitted / item.students) * 100)) : 0}%`);
-      text.append(progress);
-      const when = el("span", "status-chip-sm", untilText(a.due));
-      if (row.dataset.state === "soon") when.dataset.state = "soon";
-      row.append(date, text, when);
-      row.addEventListener("click", () => open("mark", item.id, a.id));
-      li.append(row);
-      list.append(li);
-    });
-    (facts.quizzes || []).forEach((q) => {
-      const li = el("li");
-      const row = el("button", "cs-next-item");
-      row.type = "button";
-      row.dataset.focusKey = `quiz-${q.id}`;
-      const text = el("span", "cs-next-text");
-      text.append(el("b", "", q.title), el("small", "", q.status === "draft" ? "Quiz draft, ready when you are" : "Quiz still open"));
-      const chip = el("span", "status-chip-sm", q.status === "draft" ? "Draft" : "Open");
-      if (q.status !== "draft") chip.dataset.state = "soon";
-      row.append(chipIcon("i-quiz", "amber"), text, chip);
-      row.addEventListener("click", () => open("quizzes", item.id));
-      li.append(row);
-      list.append(li);
-    });
-    if (!list.children.length) {
-      const li = el("li", "cs-next-empty");
-      li.append(el("span", "", facts.loading ? "Loading…" : "Nothing due in the next two weeks."));
-      if (!facts.loading && facts.has?.assignments !== false) {
-        const add = button("New assignment", "text-link", () => open("assignment", item.id), "i-plus");
-        add.dataset.focusKey = "next-add";
-        li.append(add);
-      }
-      list.append(li);
+    // Assessments still open or waiting to run in this class (left out when there are none)
+    const parts = [head, liveRow, stats];
+    if (facts.quizzes?.length) {
+      const next = el("div", "cs-next");
+      next.append(el("h4", "", "Assessments"));
+      const list = el("ul");
+      facts.quizzes.forEach((q) => {
+        const li = el("li");
+        const row = el("button", "cs-next-item");
+        row.type = "button";
+        row.dataset.focusKey = `quiz-${q.id}`;
+        const text = el("span", "cs-next-text");
+        text.append(el("b", "", q.title), el("small", "", q.status === "draft" ? "Draft, ready when you are" : "Still open"));
+        const chip = el("span", "status-chip-sm", q.status === "draft" ? "Draft" : "Open");
+        if (q.status !== "draft") chip.dataset.state = "soon";
+        row.append(chipIcon("i-quiz", "amber"), text, chip);
+        row.addEventListener("click", () => open("quizzes", item.id));
+        li.append(row);
+        list.append(li);
+      });
+      next.append(list);
+      parts.push(next);
     }
-    next.append(list);
 
-    detail.replaceChildren(head, liveRow, stats, next);
+    detail.replaceChildren(...parts);
   }
 
   // Arrow keys, Home and End move between classes (the selected one follows).
@@ -585,27 +498,11 @@ if (app && view) {
   function buildAttention() {
     if (!data) return null;
     const items = [];
-    const now = Date.now();
     data.quizzes.filter((q) => q.status === "lobby" || q.status === "live").forEach((q) => items.push({
       level: 5, icon: "i-quiz", tone: "red", title: `${quote(q.title)} is still open`,
       text: `${className(q.class_id)} · finish it so students see their results`,
-      action: { label: "Open quiz", run: () => open("quizzes", q.class_id) }
+      action: { label: "Open", run: () => open("quizzes", q.class_id) }
     }));
-    toMark().forEach(({ assignment, count, oldest }) => items.push({
-      level: daysAgo(oldest) >= 3 ? 4 : 3, icon: "i-assignment", tone: "amber", title: `Mark ${plural(count, "submission")}`,
-      text: `${quote(assignment.title)} · ${className(assignment.class_id)} · waiting ${ago(oldest).replace(" ago", "")}`,
-      action: { label: "Mark", run: () => open("mark", assignment.class_id, assignment.id) }
-    }));
-    data.assignments.filter((a) => a.due_at && new Date(a.due_at) > now && new Date(a.due_at) - now < 2 * DAY).forEach((a) => {
-      const students = classById(a.class_id)?.students || 0;
-      const submitted = submittedCount(a.id);
-      if (!students || submitted / students >= 0.5) return;
-      items.push({
-        level: 3, icon: "i-bell", tone: "amber", title: `Remind ${className(a.class_id)} about ${quote(a.title)}`,
-        text: `Due ${untilText(a.due_at).toLowerCase()} · ${submitted} of ${students} handed in`,
-        action: { label: "Remind", run: () => open("post", a.class_id, { title: `Reminder: ${a.title}`, body: `A reminder that “${a.title}” is due ${dueWhen(a.due_at)}. You can hand it in from the Assignments tab.` }) }
-      });
-    });
     checkIns().forEach((entry) => items.push({
       level: entry.level + 0.5, face: entry, tone: entry.level >= 2 ? "amber" : "", title: entry.name,
       text: `${entry.text[0].toUpperCase()}${entry.text.slice(1)} · ${className(entry.classId)}`,
@@ -617,7 +514,7 @@ if (app && view) {
       action: c.joiningOpen === false ? { label: "Settings", run: () => open("settings", c.id) } : { label: "Copy code", run: () => actions().copyCode?.(c.id) }
     }));
     data.quizzes.filter((q) => q.status === "draft").slice(0, 3).forEach((q) => items.push({
-      level: 1, icon: "i-quiz", title: `Run ${quote(q.title)}`, text: `Quiz draft in ${className(q.class_id)}`,
+      level: 1, icon: "i-quiz", title: `Run ${quote(q.title)}`, text: `Assessment draft in ${className(q.class_id)}`,
       action: { label: "Open", run: () => open("quizzes", q.class_id) }
     }));
     const lastLive = new Map();
@@ -636,9 +533,6 @@ if (app && view) {
   function renderAttention() {
     const box = $("#tTodo");
     const items = buildAttention();
-    const marking = sum(toMark(), (m) => m.count);
-    const navBadge = $("#navToDo");
-    if (navBadge) navBadge.textContent = marking ? String(marking) : "";
     const key = JSON.stringify([items?.map((i) => [i.title, i.text, i.action?.label]), showAllAttention, [...pictureUrls.keys()]]);
     renderIfChanged("attention", key, box, () => {
       const badge = $("#tTodoCount");
@@ -647,7 +541,7 @@ if (app && view) {
       if (!items) { box.replaceChildren(el("li", "empty-state", "Loading…")); return; }
       if (!items.length) {
         const done = el("li", "todo-done");
-        done.append(chipIcon("i-check", "green"), el("b", "", "All caught up"), el("small", "", "Nothing to mark, no reminders due and no one to check in with."));
+        done.append(chipIcon("i-check", "green"), el("b", "", "All caught up"), el("small", "", "No one to check in with and no assessments waiting."));
         box.replaceChildren(done);
         return;
       }
@@ -677,23 +571,6 @@ if (app && view) {
   function buildActivity() {
     const since = Date.now() - 14 * DAY;
     const events = [];
-    // Submissions to the same assignment on the same day are grouped into one line.
-    const groups = new Map();
-    data.submissions.filter((s) => new Date(s.submitted_at) > since).forEach((s) => {
-      const key = `${s.assignment_id}:${new Date(s.submitted_at).toDateString()}`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(s);
-    });
-    groups.forEach((list) => {
-      const assignment = data.assignments.find((a) => a.id === list[0].assignment_id);
-      if (!assignment) return;
-      const first = studentName(list[0].student_id);
-      events.push({
-        at: list[0].submitted_at, student: list[0].student_id,
-        title: list.length === 1 ? `${first} handed in ${quote(assignment.title)}` : `${first} and ${plural(list.length - 1, "other")} handed in ${quote(assignment.title)}`,
-        sub: className(assignment.class_id), run: () => open("mark", assignment.class_id, assignment.id)
-      });
-    });
     const finished = new Map(finishedSessions().map((s) => [s.id, s]));
     data.sessions.filter((s) => new Date(s.started_at) > since).forEach((s) => {
       const done = finished.get(s.id);
@@ -707,12 +584,8 @@ if (app && view) {
         run: () => open(done ? "attendance" : "live", s.class_id)
       });
     });
-    data.posts.filter((p) => new Date(p.created_at) > since).forEach((p) => {
-      const label = p.title || (p.body.length > 60 ? `${p.body.slice(0, 57).trim()}…` : p.body);
-      events.push({ at: p.created_at, icon: "i-megaphone", title: `You posted ${quote(label)}`, sub: className(p.class_id), run: () => open("posts", p.class_id) });
-    });
     data.quizzes.filter((q) => q.finished_at && new Date(q.finished_at) > since).forEach((q) => {
-      events.push({ at: q.finished_at, icon: "i-quiz", tone: "amber", title: `Quiz ${quote(q.title)} finished`, sub: className(q.class_id), run: () => open("quizzes", q.class_id) });
+      events.push({ at: q.finished_at, icon: "i-quiz", tone: "amber", title: `Assessment ${quote(q.title)} finished`, sub: className(q.class_id), run: () => open("quizzes", q.class_id) });
     });
     return events.sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 20);
   }
@@ -786,7 +659,7 @@ if (app && view) {
 
     if (rate !== null && rate < 70) tips.push({ icon: "i-attendance", tone: "amber", title: `Attendance is ${rate}%`, text: "Check in with the students listed under Needs your attention, and send the invite again when you go live." });
     if (lateRate !== null && sum(sessions, attended) >= 5 && lateRate >= 25) {
-      tips.push({ icon: "i-timer", tone: "amber", title: `${lateRate}% of students join late`, text: "Post an announcement a couple of minutes before you start, or press Invite again for anyone who hasn’t joined." });
+      tips.push({ icon: "i-timer", tone: "amber", title: `${lateRate}% of students join late`, text: "Go live a couple of minutes before you start, and press Invite again for anyone who hasn’t joined." });
     }
     if (change !== null && change <= -10) tips.push({ icon: "i-flag", tone: "amber", title: "Recorded on-screen time is down this week", text: `Estimated ${averageFocus(week)}% of measured time, down ${Math.abs(change)} points. This can reflect the kind of activity (e.g. writing on paper). If it matches what you saw, shorter activities might be worth trying.` });
     const lengths = compareGroups(data.focus, (s) => (s.tracked_seconds >= 40 * 60 ? "long" : "short"));
@@ -860,7 +733,7 @@ if (app && view) {
     window.setTimeout(() => view.classList.remove("is-entering"), 900);
     void loadData();
   }).observe(view, { attributes: true, attributeFilter: ["hidden"] });
-  // Coming back to the tab: pick up new submissions and posts.
+  // Coming back to the tab: pick up new sessions and assessments.
   window.addEventListener("focus", () => { if (!view.hidden) void loadData(); });
 
   // A soft spotlight follows the pointer across Home's cards.

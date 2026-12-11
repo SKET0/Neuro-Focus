@@ -235,7 +235,9 @@ Run `supabase/migrations/20261009000000_tracking_quality.sql` once in **Supabase
 
 Until it is run, the app still works: unavailable and break samples aren't saved (they show as gaps), and a session's tracked time is its measured time, so its percentage keeps the same meaning. Attendance never depends on any of this.
 
-## Class Posts and Assignments update
+## Class Posts and Assignments update (removed from the app)
+
+In December 2026 the class Posts and Assignments tabs were taken out so Neuro-Focus stays a focus monitoring system, not a full classroom. The database update below is still part of the migration history and its tables stay in place (nothing in the app reads them any more).
 
 Run `supabase/migrations/20261010000000_class_posts_assignments.sql` once in **Supabase Dashboard → SQL Editor**, after the tracking quality update. It is safe to run again and doesn't change any existing table or row.
 
@@ -246,7 +248,9 @@ Run `supabase/migrations/20261010000000_class_posts_assignments.sql` once in **S
 
 Until it is run, the Posts and Assignments tabs say the update is needed; everything else keeps working.
 
-## Class Quizzes update
+## Class Quizzes update (shown as Assessments)
+
+In the app these are called **Assessments**; the database, links (`#class/<id>/quizzes`) and code keep the name quizzes.
 
 Run `supabase/migrations/20261011000000_class_quizzes.sql` once in **Supabase Dashboard → SQL Editor**, after the Posts and Assignments update. It is safe to run again and doesn't change any existing table or row.
 
@@ -276,6 +280,7 @@ Run `supabase/migrations/20261014000000_class_meeting_links.sql` once in **Supab
 - **Teacher:** **Settings → Online class** takes the class's Zoom or Google Meet link (https only, on zoom.us / zoom.com or meet.google.com; the database refuses anything else, including look-alike addresses). An **Open Zoom / Open Google Meet** button appears next to **Start live session**.
 - **Student:** when the teacher starts a live session, the class page, the Classes live strip and the invitation offer **Join on Zoom / Join on Google Meet**. It joins the live session exactly like **Join session** (attendance, focus shared with the teacher, never video) and opens a small **floating focus window** that stays on top of the meeting (Chrome and Edge, using Document Picture-in-Picture). The window shows the tracking state and focus score, and has **Open Zoom/Meet** and **Leave session** buttons. In other browsers the meeting opens straight away in a new tab instead. **Join here only** joins without the meeting.
 - **Tracking while the meeting is in front:** the tracker keeps running in the Neuro-Focus tab behind the meeting (see *Tracking in a background tab*).
+- **Teacher's pop-out:** **Pop out** on the Live focus tab opens a small window that stays on top of the meeting (Document Picture-in-Picture in Chrome and Edge; a small ordinary window in other browsers). It shows the class average and every student's score, the ones to check first. It only shows what the Live focus board already has (`scripts/teacher/teacher-companion.js`).
 - **Camera:** in Chrome or Edge, Google Meet or Zoom in the browser and Neuro-Focus share the camera. The Zoom desktop app works alongside on macOS; on Windows, some webcams can only be used by one app at a time, so use Zoom in the browser there. Phones aren't supported: they pause pages in the background.
 - **Privacy:** nothing about the meeting is read or stored; the link is only opened. The floating window only shows what the tracker on this device reads.
 - Code: `scripts/shared/meeting-links.js` (the same link check as the database), `scripts/student/meeting-companion.js` (the floating window); tests in `tests/meeting-links.test.mjs` and `tests/access-rules.test.mjs`.
@@ -379,15 +384,15 @@ If one tab's account changes because another tab on the same address signed in o
 
 - **Both dashboards share one sidebar layout:** the main pages at the top, then **Your classes** (each class in its own colour, the same everywhere, with a red dot while it is live; **+** creates or joins a class), and at the bottom the **Take the tour** card and a **Profile settings** card. The shared parts live in `styles/dashboard-layout.css`, `scripts/shared/class-colors.js` and `scripts/shared/tour.js`.
 - **Students:** Home, Classes, Solo focus, My notes, My progress. NeuroBuddy is the one button in the header on every page; Profile settings is in the account menu and at the bottom of the sidebar. New students get the same kind of guided tour as teachers the first time they open Home.
-- **Teachers:** Home, Classes, All students and Attendance report, then **Your classes** (every class with who's online and a live dot; **+** creates one). A running session also gets a **Live now** shortcut, and Home's badge counts submissions waiting to be marked. New teachers get a short guided tour the first time they open Home; **Take the tour** at the bottom of the sidebar replays it. Whether it has been seen is saved on the account (auth user metadata), so it doesn't come back on another device.
-- **Inside a class:** Posts, Assignments, Quizzes, Live focus (teachers then have Students, Sessions and Settings). Arrow keys move between tabs. Teachers' Classes page shows each class as a card with its attendance, focus and work to mark.
-- The header breadcrumb shows where you are (Home / Classes / Biology / Posts) and every part of it is a link; on phones it shows the last two parts. Old links (`#home`, `#class/<id>`, `#students`, `#attendance-report`, `#buddy`, …) still work.
+- **Teachers:** Home, Classes, All students and Attendance report, then **Your classes** (every class with who's online and a live dot; **+** creates one). A running session also gets a **Live now** shortcut. New teachers get a short guided tour the first time they open Home; **Take the tour** at the bottom of the sidebar replays it. Whether it has been seen is saved on the account (auth user metadata), so it doesn't come back on another device.
+- **Inside a class:** students have Overview, Live focus and Assessments; teachers have Live focus, Assessments, Students, Sessions and Settings. Arrow keys move between tabs. Teachers' Classes page shows each class as a card with its attendance, focus and students.
+- The header breadcrumb shows where you are (Home / Classes / Biology / Live focus) and every part of it is a link; on phones it shows the last two parts. Old links (`#home`, `#class/<id>`, `#students`, `#attendance-report`, `#buddy`, …) still work.
 - Opening a page never turns the camera on. Only **Start focus session**, **Join live session** and **Turn camera on** do. Online class links (Zoom or Google Meet) are set per class by the teacher.
 
 ## How classes and learning tools work
 
 - Teachers create classes and get a unique join code. They can add a password; class passwords are hashed in the database and are never returned to the browser.
-- Each class has the same first tabs for teachers and students: **Posts**, **Assignments**, **Quizzes** and **Live focus** (the teacher's live monitor). Teachers also get **Students** (online status, session status, attendance, average focus, **Remove from session**, **Remove from class**), **Sessions** (every live session with attendance and focus; marks can be changed) and **Settings** (online class link, rename, open/close joining, late threshold, password, new join code, delete).
+- Neuro-Focus is a focus monitoring system, so a class is about **Live focus** (the teacher's live monitor, with a **Pop out** window to keep beside Zoom or Meet) and **Assessments** (monitored quizzes: the camera stays on and focus is saved per question). Teachers also get **Students** (online status, session status, attendance, average focus, **Remove from session**, **Remove from class**), **Sessions** (every live session with attendance and focus; marks can be changed) and **Settings** (online class link, rename, open/close joining, late threshold, password, new join code, delete).
 - Students join by code, and must also provide the password if one was set. Students already in a class can always rejoin; new students need joining to be open.
 - Students share attention scores (never video) only while their teacher runs a live session in the class they are working in. Outside a live session their saved history is personal and teachers can't see it.
 - A student's notes belong to their account (Row Level Security). They can file a note under one of their classes or keep it personal. Teachers do not have access to those notes.

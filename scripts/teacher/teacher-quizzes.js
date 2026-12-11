@@ -48,9 +48,9 @@ if (app && document.querySelector("#tab-quizzes")) {
     $("#teacherQuizzesSetup").textContent = missing ? QUIZ_SETUP_TEXT : "";
     $("#newQuiz").disabled = missing;
     const list = $("#teacherQuizList");
-    if (error) { list.replaceChildren(el("li", "empty-state", missing ? "Quizzes appear here once the database update is run." : "Couldn’t load quizzes. Refresh to try again.")); return; }
+    if (error) { list.replaceChildren(el("li", "empty-state", missing ? "Assessments appear here once the database update is run." : "Couldn’t load assessments. Refresh to try again.")); return; }
     quizzes = data;
-    if (!quizzes.length) { list.replaceChildren(el("li", "empty-state", "No quizzes yet. Press New quiz to write the first one.")); return; }
+    if (!quizzes.length) { list.replaceChildren(el("li", "empty-state", "No assessments yet. Press New assessment to write the first one.")); return; }
     list.replaceChildren(...quizzes.map((quiz) => {
       const item = el("li", "quiz-row");
       const text = el("span", "assignment-text");
@@ -76,7 +76,7 @@ if (app && document.querySelector("#tab-quizzes")) {
         action("Results", "btn-action", () => host(quiz.id));
         action("Delete", "btn-action danger-action", () => deleteQuiz(quiz));
       } else {
-        action(quiz.status === "lobby" ? "Host lobby" : "Host quiz", "btn-primary", () => host(quiz.id));
+        action(quiz.status === "lobby" ? "Host lobby" : "Host assessment", "btn-primary", () => host(quiz.id));
       }
       item.append(text, chip, actions);
       return item;
@@ -93,11 +93,11 @@ if (app && document.querySelector("#tab-quizzes")) {
     const ok = await confirmAction({
       title: `Delete “${quiz.title}”?`,
       message: quiz.status === "finished" ? "Its saved results are deleted too. This can’t be undone." : "This can’t be undone.",
-      confirmLabel: "Delete quiz", danger: true
+      confirmLabel: "Delete assessment", danger: true
     });
     if (!ok) return;
     const { error } = await supabase.from("quizzes").delete().eq("id", quiz.id);
-    if (error) notify({ title: "Couldn’t delete the quiz", text: errorText(error, "Try again."), kind: "error" });
+    if (error) notify({ title: "Couldn’t delete the assessment", text: errorText(error, "Try again."), kind: "error" });
     await loadQuizzes();
   }
 
@@ -166,7 +166,7 @@ if (app && document.querySelector("#tab-quizzes")) {
   async function openEditor(quizId = null) {
     editingId = quizId;
     message("#quizEditorMessage", "");
-    $("#quizEditorTitle").lastChild.textContent = quizId ? "Edit quiz" : "New quiz";
+    $("#quizEditorTitle").lastChild.textContent = quizId ? "Edit assessment" : "New assessment";
     const list = $("#quizQuestions");
     list.replaceChildren();
     if (quizId) {
@@ -200,7 +200,7 @@ if (app && document.querySelector("#tab-quizzes")) {
     const form = event.currentTarget;
     const title = $("#quizTitle").value.trim();
     const questions = [...$("#quizQuestions").children].map((item) => item.$read());
-    const problem = !title ? "Give the quiz a title."
+    const problem = !title ? "Give the assessment a title."
       : !questions.length ? "Add at least one question."
         : questions.findIndex((q) => !q.prompt) >= 0 ? `Question ${questions.findIndex((q) => !q.prompt) + 1} needs some text.`
           : questions.findIndex((q) => q.options.some((o) => !o)) >= 0 ? `Question ${questions.findIndex((q) => q.options.some((o) => !o)) + 1} has an empty choice.`
@@ -223,10 +223,10 @@ if (app && document.querySelector("#tab-quizzes")) {
     }
     if (!error) ({ error } = await supabase.from("quiz_questions").insert(questions.map((q, position) => ({ quiz_id: quizId, position, ...q }))));
     button.disabled = false;
-    if (error) { message("#quizEditorMessage", quizSqlMissing(error) ? QUIZ_SETUP_TEXT : errorText(error, "Couldn’t save the quiz. Try again."), true); return; }
+    if (error) { message("#quizEditorMessage", quizSqlMissing(error) ? QUIZ_SETUP_TEXT : errorText(error, "Couldn’t save the assessment. Try again."), true); return; }
     showOnly("list");
     await loadQuizzes();
-    notify({ title: "Quiz saved", text: "It’s a draft: students can’t see it until you open the lobby.", kind: "success" });
+    notify({ title: "Assessment saved", text: "It’s a draft: students can’t see it until you open the lobby.", kind: "success" });
   });
 
   // ---------- Hosting ----------
@@ -327,9 +327,9 @@ if (app && document.querySelector("#tab-quizzes")) {
         if (student.camera_on === false) item.dataset.camera = "off";
         names.append(item);
       });
-      if (!students.length) names.append(el("li", "empty-state", "Waiting for students to join from their Quizzes tab…"));
+      if (!students.length) names.append(el("li", "empty-state", "Waiting for students to join from their Assessments tab…"));
       lobby.append(names, el("p", "panel-sub", "Students need their camera on to join and answer. You’ll see each student’s focus on every question (numbers only; video stays on their device)."));
-      controls.append(hostButton(`Start quiz (${quiz.question_count} question${quiz.question_count === 1 ? "" : "s"})`, "btn-primary", "quiz_next_question"), hostButton("End without playing", "btn-action", "quiz_finish"));
+      controls.append(hostButton(`Start assessment (${quiz.question_count} question${quiz.question_count === 1 ? "" : "s"})`, "btn-primary", "quiz_next_question"), hostButton("End without playing", "btn-action", "quiz_finish"));
       body.replaceChildren(lobby, controls);
       return;
     }
@@ -368,7 +368,7 @@ if (app && document.querySelector("#tab-quizzes")) {
     }
     if (!closed) controls.append(hostButton("Reveal answer", "btn-primary", "quiz_close_question"));
     else controls.append(hostButton(question.number < quiz.question_count ? "Next question" : "Show results", "btn-primary", "quiz_next_question"));
-    controls.append(hostButton("End quiz now", "btn-action", "quiz_finish"));
+    controls.append(hostButton("End assessment now", "btn-action", "quiz_finish"));
     body.replaceChildren(card, controls);
     hostTick();
   }
@@ -392,7 +392,7 @@ if (app && document.querySelector("#tab-quizzes")) {
     $("#quizHostStatus").textContent = `Finished · results saved · ${data.question_count} question${data.question_count === 1 ? "" : "s"}`;
     const wrap = el("div", "quiz-results");
     const rows = data.leaderboard || [];
-    if (!rows.length) wrap.append(el("p", "empty-state", "Nobody joined this quiz."));
+    if (!rows.length) wrap.append(el("p", "empty-state", "Nobody joined this assessment."));
     else {
       const table = el("table", "data-table");
       table.innerHTML = "<thead><tr><th>#</th><th>Student</th><th class=\"num\">Score</th><th class=\"num\">Answered</th><th class=\"num\">Focus</th></tr></thead>";
@@ -441,8 +441,8 @@ if (app && document.querySelector("#tab-quizzes")) {
     tab = "";
     refresh();
   });
-  $("#teacherQuizTips").append(infoButton("running a quiz", "Open the lobby, wait for students to join, then Start. After each question press Reveal answer (or let the timer run out), then Next question. Students need their camera on to join and answer, and you see each student’s focus on every question. Scores are 1 point per correct answer, worked out by the database, and saved; focus never changes them."));
-  $("#quizLeaderboardInfo").append(infoButton("the leaderboard", "When on, students see everyone’s scores after the quiz. When off, each student sees only their own result."));
+  $("#teacherQuizTips").append(infoButton("running an assessment", "Open the lobby, wait for students to join, then Start. After each question press Reveal answer (or let the timer run out), then Next question. Students need their camera on to join and answer, and you see each student’s focus on every question. Scores are 1 point per correct answer, worked out by the database, and saved; focus never changes them."));
+  $("#quizLeaderboardInfo").append(infoButton("the leaderboard", "When on, students see everyone’s scores after the assessment. When off, each student sees only their own result."));
   classId = window.neuroFocusClass?.id || classId;
   if (window.neuroFocusView === "class") tab = window.neuroFocusClassTab || "";
   refresh();

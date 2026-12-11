@@ -1,4 +1,5 @@
-// Shared by the class Posts and Assignments tabs (student-classroom.js, teacher-classroom.js).
+// Small helpers shared by the class pages, mainly the Assessments tabs (student-quizzes.js,
+// teacher-quizzes.js). The file helpers below were used by the old Posts and Assignments tabs.
 // Files live in the private "class-files" bucket (supabase/migrations/20261010000000_class_posts_assignments.sql)
 // and are only ever opened through short-lived signed links. The database checks every rule
 // again (membership, deadline, own folder, type, size); the checks here just give quick, clear

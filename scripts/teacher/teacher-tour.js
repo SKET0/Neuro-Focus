@@ -31,7 +31,7 @@ if (app && document.querySelector("#classesView")) {
     {
       target: "#sidebar .nav-group",
       title: "Getting around",
-      text: "Home is your daily overview. Classes, All students and the Attendance report are always one click away. The badge on Home counts submissions waiting to be marked.",
+      text: "Home is your daily overview. Classes, All students and the Attendance report are always one click away.",
       before: inSidebar
     },
     {
@@ -43,25 +43,25 @@ if (app && document.querySelector("#classesView")) {
     {
       target: "#classesView .quick-actions",
       title: "Quick actions",
-      text: "Go live, post an announcement, set an assignment or start a quiz. If you have more than one class, you’ll pick which one next.",
+      text: "Go live or start a monitored assessment. If you have more than one class, you’ll pick which one next.",
       before: onHome
     },
     {
       target: "#tClassesPanel",
       title: "Your classes, one at a time",
-      text: "Pick a class at the top (or use the arrow keys) to see how it’s doing: attendance, focus, what’s waiting to mark and what’s due. Click any number to open that part of the class.",
+      text: "Pick a class at the top (or use the arrow keys) to see how it’s doing: attendance, focus and students. Click any number to open that part of the class.",
       before: onHome
     },
     {
       target: "#tTodoPanel",
       title: "Needs your attention",
-      text: "Marking, reminders for upcoming deadlines, invites and students worth checking in with, most urgent first. Each one has a button that takes you straight there.",
+      text: "Open assessments, invites and students worth checking in with, most urgent first. Each one has a button that takes you straight there.",
       before: onHome
     },
     {
       target: "#tMore",
       title: "Insights and recent activity",
-      text: "Folded away so Home stays calm. Open it to see what’s going well, what might be worth changing, and the latest submissions and sessions.",
+      text: "Folded away so Home stays calm. Open it to see what’s going well, what might be worth changing, and your latest sessions.",
       before: onHome
     },
     {
@@ -72,7 +72,7 @@ if (app && document.querySelector("#classesView")) {
     },
     status().classes.length ? {
       title: "You’re all set",
-      text: "Open a class to post, set assignments, run quizzes and go live. Students share only numbers computed on their own device: video never leaves their computer.",
+      text: "Open a class to go live and run monitored assessments. Students share only numbers computed on their own device: video never leaves their computer.",
       before: onHome,
       buttons: [{ label: "Finish", primary: true, run: (tour) => tour.end(true) }]
     } : {

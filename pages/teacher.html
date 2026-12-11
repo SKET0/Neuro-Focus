@@ -91,6 +91,7 @@
     <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 21 9.7C21 6 17 3 12 3Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+    <symbol id="i-popout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></symbol>
     <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
 
@@ -102,7 +103,7 @@
       </a>
 
       <nav class="nav-group" aria-label="Teaching">
-        <button class="nav-item" type="button" data-nav="home"><svg class="icon"><use href="#i-home"/></svg>Home<span class="nav-count nav-alert" id="navToDo" title="Submissions to mark"></span></button>
+        <button class="nav-item" type="button" data-nav="home"><svg class="icon"><use href="#i-home"/></svg>Home</button>
         <!-- Shown while a live session is running (teacher-classes.js) -->
         <button class="nav-item nav-live-now" type="button" id="navLiveNow" hidden><svg class="icon"><use href="#i-live"/></svg><span class="name">Live now · <span id="navLiveClass"></span></span><span class="nav-live"><span class="live-dot"></span></span></button>
         <button class="nav-item" type="button" data-nav="classes"><svg class="icon"><use href="#i-school"/></svg>Classes<span class="nav-count" id="navClassCount"></span></button>
@@ -194,9 +195,7 @@
             <!-- Quick actions: pick a class (if you have more than one) and land on the right form -->
             <div class="quick-actions" role="group" aria-label="Quick actions">
               <button class="quick-action" type="button" data-quick="live" id="quickLive"><span class="chip-icon red"><svg><use href="#i-live"/></svg></span><b id="quickLiveLabel">Go live</b></button>
-              <button class="quick-action" type="button" data-quick="post"><span class="chip-icon"><svg><use href="#i-megaphone"/></svg></span><b>New post</b></button>
-              <button class="quick-action" type="button" data-quick="assignment"><span class="chip-icon green"><svg><use href="#i-assignment"/></svg></span><b>New assignment</b></button>
-              <button class="quick-action" type="button" data-quick="quiz"><span class="chip-icon amber"><svg><use href="#i-quiz"/></svg></span><b>New quiz</b></button>
+              <button class="quick-action" type="button" data-quick="quiz"><span class="chip-icon amber"><svg><use href="#i-quiz"/></svg></span><b>New assessment</b></button>
             </div>
           </div>
         </section>
@@ -670,9 +669,7 @@
 
         <div class="class-tabs" role="tablist" aria-label="Class sections">
           <button role="tab" type="button" id="tabBtn-live" aria-controls="tab-live" data-tab="live" aria-selected="true"><svg class="icon"><use href="#i-live"/></svg>Live focus <span class="nav-live" id="tabLiveDot" hidden><span class="live-dot"></span><span class="sr-only">, live now</span></span></button>
-          <button role="tab" type="button" id="tabBtn-posts" aria-controls="tab-posts" data-tab="posts" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-megaphone"/></svg>Posts</button>
-          <button role="tab" type="button" id="tabBtn-assignments" aria-controls="tab-assignments" data-tab="assignments" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-assignment"/></svg>Assignments</button>
-          <button role="tab" type="button" id="tabBtn-quizzes" aria-controls="tab-quizzes" data-tab="quizzes" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-quiz"/></svg>Quizzes</button>
+          <button role="tab" type="button" id="tabBtn-quizzes" aria-controls="tab-quizzes" data-tab="quizzes" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-quiz"/></svg>Assessments</button>
           <span class="tab-divider" aria-hidden="true"></span>
           <button role="tab" type="button" id="tabBtn-students" aria-controls="tab-students" data-tab="students" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-users"/></svg>Students <span class="tab-count" id="tabStudentCount"></span></button>
           <button role="tab" type="button" id="tabBtn-attendance" aria-controls="tab-attendance" data-tab="attendance" aria-selected="false" tabindex="-1"><svg class="icon"><use href="#i-history"/></svg>Sessions</button>
@@ -689,6 +686,8 @@
               </div>
               <div class="mode-row">
                 <span class="sim-badge" id="liveStatusBadge">Not live</span>
+                <!-- A small window to keep beside Zoom or Meet (teacher-companion.js) -->
+                <button class="btn-action" type="button" id="companionOpen" title="A small window that stays on top of Zoom or Google Meet"><svg class="icon" aria-hidden="true"><use href="#i-popout"/></svg>Pop out</button>
               </div>
             </div>
 
@@ -733,6 +732,9 @@
               </div>
             </section>
 
+            <!-- Trends, folded away so the board stays calm: attention curve, check-in alerts and heat map -->
+            <details class="live-trends" id="liveTrends">
+              <summary><span>Trends</span><small>Attention curve, check-in alerts and heat map</small></summary>
             <div class="analytics-grid">
               <div class="panel-card">
                 <div class="panel-head">
@@ -768,107 +770,20 @@
                 <span class="lg-empty">Empty: not measured</span>
               </div>
             </div>
+            </details>
           </section>
         </div>
 
-        <!-- Posts (teacher-classroom.js): announcements for everyone in this class -->
-        <div class="tab-panel" id="tab-posts" role="tabpanel" aria-labelledby="tabBtn-posts" hidden>
-          <div class="stack">
-            <p class="classroom-setup" id="teacherPostsSetup" hidden></p>
-            <form class="panel-card classroom-form" id="postForm">
-              <div class="panel-head">
-                <div>
-                  <div class="panel-title"><span class="chip-icon"><svg><use href="#i-megaphone"/></svg></span>New announcement</div>
-                </div>
-              </div>
-              <label class="field-label" for="postTitle">Title <span class="optional">(optional)</span></label>
-              <input class="field-input" id="postTitle" type="text" maxlength="200" autocomplete="off">
-              <label class="field-label" for="postBody">Message</label>
-              <textarea class="field-input" id="postBody" rows="4" maxlength="5000" required></textarea>
-              <div class="form-actions">
-                <p class="form-message" id="postMessage" aria-live="polite"></p>
-                <button class="btn-primary" type="submit">Post</button>
-              </div>
-            </form>
-            <section class="panel-card" aria-labelledby="teacherPostsTitle">
-              <div class="panel-head">
-                <div>
-                  <h3 class="panel-title" id="teacherPostsTitle"><span class="chip-icon"><svg><use href="#i-megaphone"/></svg></span>Posts</h3>
-                </div>
-              </div>
-              <ul class="post-list" id="teacherPostList"><li class="empty-state">Loading…</li></ul>
-            </section>
-          </div>
-        </div>
-
-        <!-- Assignments (teacher-classroom.js) -->
-        <div class="tab-panel" id="tab-assignments" role="tabpanel" aria-labelledby="tabBtn-assignments" hidden>
-          <div class="stack">
-            <p class="classroom-setup" id="teacherAssignmentsSetup" hidden></p>
-            <details class="panel-card classroom-form assignment-composer" id="assignmentComposer">
-              <summary><span class="chip-icon"><svg><use href="#i-plus"/></svg></span>New assignment</summary>
-              <form id="assignmentForm">
-                <label class="field-label" for="assignmentTitle">Title</label>
-                <input class="field-input" id="assignmentTitle" type="text" maxlength="200" required autocomplete="off">
-                <label class="field-label" for="assignmentInstructions">Instructions</label>
-                <textarea class="field-input" id="assignmentInstructions" rows="5" maxlength="10000"></textarea>
-                <div class="form-row">
-                  <div>
-                    <label class="field-label" for="assignmentDue">Deadline <span class="optional">(optional)</span></label>
-                    <input class="field-input" id="assignmentDue" type="datetime-local">
-                  </div>
-                  <div>
-                    <label class="field-label" for="assignmentMax">Marks out of <span class="optional">(optional)</span></label>
-                    <input class="field-input" id="assignmentMax" type="number" min="1" max="1000" step="0.5" inputmode="decimal">
-                  </div>
-                </div>
-                <label class="field-label" for="assignmentFile">Attachment <span class="optional">(optional)</span> <span id="assignmentFileInfo"></span></label>
-                <input class="field-input file-input" id="assignmentFile" type="file">
-                <div class="form-actions">
-                  <p class="form-message" id="assignmentMessage" aria-live="polite"></p>
-                  <button class="btn-primary" type="submit">Create assignment</button>
-                </div>
-              </form>
-            </details>
-            <section class="panel-card" id="assignmentListCard" aria-labelledby="teacherAssignmentsTitle">
-              <div class="panel-head">
-                <div>
-                  <h3 class="panel-title" id="teacherAssignmentsTitle"><span class="chip-icon"><svg><use href="#i-assignment"/></svg></span>Assignments</h3>
-                </div>
-              </div>
-              <ul class="assignment-list" id="teacherAssignmentList"><li class="empty-state">Loading…</li></ul>
-            </section>
-            <section class="panel-card" id="assignmentDetail" hidden aria-labelledby="assignmentDetailTitle">
-              <div class="panel-head">
-                <div>
-                  <button class="text-link back-to-list" type="button" id="assignmentBack"><svg class="icon"><use href="#i-back"/></svg>All assignments</button>
-                  <h3 class="panel-title" id="assignmentDetailTitle">Assignment</h3>
-                  <p class="panel-sub" id="assignmentDetailDue"></p>
-                </div>
-                <button class="btn-action danger-action" type="button" id="assignmentDelete"><svg class="icon"><use href="#i-trash"/></svg>Delete</button>
-              </div>
-              <div class="assignment-body" id="assignmentDetailBody"></div>
-              <div class="table-scroll submissions-scroll">
-                <table class="data-table submissions-table">
-                  <thead><tr><th>Student</th><th>Submission</th><th>Marks</th><th>Feedback</th><th><span class="sr-only">Save</span></th></tr></thead>
-                  <tbody id="submissionRows"></tbody>
-                </table>
-              </div>
-              <p class="form-message" id="submissionMessage" aria-live="polite"></p>
-            </section>
-          </div>
-        </div>
-
-        <!-- Quizzes (teacher-quizzes.js): live multiple-choice quizzes for this class -->
+        <!-- Assessments (teacher-quizzes.js): monitored multiple-choice assessments for this class -->
         <div class="tab-panel" id="tab-quizzes" role="tabpanel" aria-labelledby="tabBtn-quizzes" hidden>
           <div class="stack">
             <p class="classroom-setup" id="teacherQuizzesSetup" hidden></p>
             <section class="panel-card" id="quizListCard" aria-labelledby="teacherQuizzesTitle">
               <div class="panel-head">
                 <div>
-                  <h3 class="panel-title" id="teacherQuizzesTitle"><span class="chip-icon"><svg><use href="#i-quiz"/></svg></span>Quizzes <span id="teacherQuizTips"></span></h3>
+                  <h3 class="panel-title" id="teacherQuizzesTitle"><span class="chip-icon"><svg><use href="#i-quiz"/></svg></span>Assessments <span id="teacherQuizTips"></span></h3>
                 </div>
-                <button class="btn-primary" type="button" id="newQuiz"><svg class="icon"><use href="#i-plus"/></svg>New quiz</button>
+                <button class="btn-primary" type="button" id="newQuiz"><svg class="icon"><use href="#i-plus"/></svg>New assessment</button>
               </div>
               <ul class="assignment-list" id="teacherQuizList"><li class="empty-state">Loading…</li></ul>
             </section>
@@ -876,7 +791,7 @@
             <form class="panel-card classroom-form quiz-editor" id="quizEditor" hidden aria-labelledby="quizEditorTitle">
               <div class="panel-head">
                 <div>
-                  <h3 class="panel-title" id="quizEditorTitle"><span class="chip-icon"><svg><use href="#i-pencil"/></svg></span>New quiz</h3>
+                  <h3 class="panel-title" id="quizEditorTitle"><span class="chip-icon"><svg><use href="#i-pencil"/></svg></span>New assessment</h3>
                 </div>
               </div>
               <label class="field-label" for="quizTitle">Title</label>
@@ -1057,7 +972,6 @@
   <script type="module" src="../scripts/shared/account-security.js"></script>
   <script type="module" src="../scripts/teacher/teacher-home.js"></script>
   <script type="module" src="../scripts/teacher/teacher-overview.js"></script>
-  <script type="module" src="../scripts/teacher/teacher-classroom.js"></script>
   <script type="module" src="../scripts/teacher/teacher-quizzes.js"></script>
   <script type="module" src="../scripts/teacher/teacher-tour.js"></script>
   <script src="../scripts/shared/info-popover.js"></script>

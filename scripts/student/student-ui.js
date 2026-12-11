@@ -7,7 +7,7 @@
     dashboard: "Home", focus: "Solo focus", buddy: "NeuroBuddy", notes: "My notes",
     progress: "My progress", classes: "Classes", class: "Class", profile: "Profile settings"
   };
-  const CLASS_TABS = { overview: "Overview", live: "Live focus", posts: "Posts", assignments: "Assignments", quizzes: "Quizzes" };
+  const CLASS_TABS = { overview: "Overview", live: "Live focus", quizzes: "Assessments" };
   const ALIASES = { home: "dashboard" };
   const views = document.querySelectorAll("[data-view]");
   const links = document.querySelectorAll("[data-view-link]");
@@ -27,7 +27,7 @@
   const className = (classId) => window.neuroFocusClassStatus?.classes?.find((entry) => entry.id === classId)?.name
     || (window.neuroFocusClasses || []).find((entry) => entry.id === classId)?.name || "Class";
 
-  // Home / Classes / Biology / Posts: every part but the last is a link.
+  // Home / Classes / Biology / Live focus: every part but the last is a link.
   function renderCrumbs(name) {
     if (!crumbs) return;
     const trail = [];
@@ -55,8 +55,9 @@
   function showView() {
     const raw = window.location.hash.slice(1);
     // A class's page: #class/<id> or #class/<id>/<tab> (student-classes.js and
-    // student-classroom.js fill it in). Tabs: overview, live (Live focus), posts, assignments, quizzes.
-    const classRoute = /^class\/([0-9a-z-]+)(?:\/(overview|live|posts|assignments|quizzes))?/i.exec(raw);
+    // student-class-tabs.js fill it in). Tabs: overview, live (Live focus), quizzes (Assessments).
+    // Old links to the removed Posts and Assignments tabs still open the class (on Overview).
+    const classRoute = /^class\/([0-9a-z-]+)(?:\/(overview|live|quizzes|posts|assignments))?/i.exec(raw);
     const hash = classRoute ? "class" : ALIASES[raw] || raw;
     // Links like #focus-timer or #history point at a card inside a view.
     const target = hash && !VIEWS[hash] ? document.getElementById(hash) : null;
@@ -67,7 +68,8 @@
     currentClassId = classId;
     window.neuroFocusRouteClassId = classId;
     tabChosen = Boolean(classRoute?.[2]);
-    window.neuroFocusRouteClassTab = classId ? (classRoute?.[2] || defaultClassTab(classId)).toLowerCase() : null;
+    const routeTab = (classRoute?.[2] || "").toLowerCase();
+    window.neuroFocusRouteClassTab = classId ? (CLASS_TABS[routeTab] ? routeTab : defaultClassTab(classId)) : null;
     views.forEach((view) => {
       view.hidden = view.dataset.view !== name;
       // Cards settle in once when a view opens (styles/student.css; skipped for reduced motion).
