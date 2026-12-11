@@ -2,6 +2,8 @@
 
 Working baseline: 10 October 2026. Intended submission: December 2026.
 
+> **Out of date (12 December 2026):** this draft describes the system as it was on 10 October. Use `Neuro-Focus-Implementation-Report.md` in this folder for the current system (trained model live as a beta, monitoring focus, posts and assignments removed, hosting on Vercel) and rewrite each chapter from it.
+
 This is a developing report, not a declaration of project completion. Implementation descriptions below are based on repository inspection. Deployment, usability, performance and predictive validity have not been verified for this report.
 
 ## Project details
