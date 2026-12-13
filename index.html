@@ -313,13 +313,15 @@
 
     /* Footer */
     footer { border-top: 1px solid var(--line); padding: 64px 0 28px; margin-top: 48px; }
-    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 32px; margin-bottom: 44px; }
+    .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 32px; margin-bottom: 44px; }
     .footer-grid h4 { font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 16px; }
     .footer-grid ul { list-style: none; display: grid; gap: 10px; font-size: 13.5px; color: var(--text-muted); }
     .footer-grid a { text-decoration: none; color: var(--text-soft); }
     .footer-grid a:hover { color: var(--text-main); }
     .footer-about p { font-size: 13.5px; color: var(--text-muted); margin-top: 16px; max-width: 280px; }
     .footer-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 22px; font-size: 12.5px; color: var(--text-faint); }
+    .footer-bottom a { color: var(--text-soft); text-decoration: none; }
+    .footer-bottom a:hover { color: var(--text-main); }
 
     /* 3D cards (home.js): the card turns toward the pointer, a soft light follows it, and the
        contents lift off the surface by --lift (0 at rest, 1 while hovered). */
@@ -408,6 +410,7 @@
         <a href="#how">How it works</a>
         <a href="#classrooms">For classrooms</a>
         <a href="#privacy">Privacy</a>
+        <a href="#about">About</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
@@ -446,7 +449,7 @@
           <div class="hero-scene">
           <div class="float-card fc-live">
             <span class="live-dot"></span>
-            <div><strong>Live session</strong><small>SE Section A · 24 students</small></div>
+            <div><strong>Live session</strong><small>SE Section T · 24 students</small></div>
           </div>
           <div class="float-card fc-score">
             <span class="float-icon green"><i class="ph-light ph-eye"></i></span>
@@ -589,7 +592,7 @@
               <p class="hub-desc">See who’s engaged, who’s drifting and who needs help, live and after class.</p>
             </div>
             <div class="mock depth-3" aria-hidden="true">
-              <div class="mock-bar"><strong>SE Section A</strong><span class="pill live"><span class="live-dot" style="width: 6px; height: 6px;"></span>LIVE</span></div>
+              <div class="mock-bar"><strong>SE Section T</strong><span class="pill live"><span class="live-dot" style="width: 6px; height: 6px;"></span>LIVE</span></div>
               <div class="mock-row"><span>Ayesha Khan</span><div class="bar"><span style="width: 91%"></span></div><span class="pill ok">Focused</span></div>
               <div class="mock-row"><span>Hamza Ali</span><div class="bar"><span style="width: 58%; background: var(--amber)"></span></div><span class="pill warn">Drifting</span></div>
               <div class="mock-row"><span>Fatima Noor</span><div class="bar"><span style="width: 34%; background: var(--red)"></span></div><span class="pill bad">Flagged</span></div>
@@ -654,11 +657,28 @@
       </div>
     </section>
 
+    <!-- ================= About ================= -->
+    <section class="block" id="about">
+      <div class="container split">
+        <div class="section-head left reveal" style="margin-bottom: 0;">
+          <span class="kicker"><b>06</b> About</span>
+          <h2>A final year project</h2>
+          <p>Neuro-Focus was designed and built as a final year project at the Department of Software Engineering, The University of Lahore, to help teachers notice when students lose focus in online classes.</p>
+        </div>
+        <div class="privacy-list reveal">
+          <div class="privacy-item" data-tilt="10"><i class="ph-light ph-graduation-cap depth-3" aria-hidden="true"></i><h3 class="depth-2">Final Year Project</h3><p class="depth-1">FYP-F25-12 · BSSE 2023–2027</p></div>
+          <div class="privacy-item" data-tilt="10"><i class="ph-light ph-buildings depth-3" aria-hidden="true"></i><h3 class="depth-2">University</h3><p class="depth-1">Department of Software Engineering, The University of Lahore</p></div>
+          <div class="privacy-item" data-tilt="10"><i class="ph-light ph-chalkboard-teacher depth-3" aria-hidden="true"></i><h3 class="depth-2">Advisor</h3><p class="depth-1">Ma’am Sana Munir</p></div>
+          <div class="privacy-item" data-tilt="10"><i class="ph-light ph-users-three depth-3" aria-hidden="true"></i><h3 class="depth-2">Built by</h3><p class="depth-1">Muhammad Bilal Khalid (70142338)<br>Namaika Sabir (70144554)</p></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= FAQ ================= -->
     <section class="block" id="faq">
       <div class="container">
         <div class="section-head reveal">
-          <span class="kicker"><b>06</b> FAQ</span>
+          <span class="kicker"><b>07</b> FAQ</span>
           <h2>Questions, answered</h2>
         </div>
         <div class="faq reveal">
@@ -718,6 +738,7 @@
             <li><a href="#features">Features</a></li>
             <li><a href="#how">How it works</a></li>
             <li><a href="#privacy">Privacy</a></li>
+            <li><a href="#about">About</a></li>
             <li><a href="#faq">FAQ</a></li>
             <li><a href="pages/privacy.html">Privacy policy</a></li>
           </ul>
@@ -731,18 +752,10 @@
             <li><a href="pages/teacher.html">Teacher Dashboard</a></li>
           </ul>
         </div>
-        <div>
-          <h4>Project</h4>
-          <ul>
-            <li>Final Year Project · FYP-F25-12</li>
-            <li>Department of Software Engineering, The University of Lahore</li>
-            <li>Advisor: Ma’am Sana Munir</li>
-          </ul>
-        </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Neuro-Focus · BSSE 2023–2027</span>
-        <span>Built by Muhammad Bilal Khalid (70142338) &amp; Namaika Sabir (70144554)</span>
+        <span>© 2026 Neuro-Focus</span>
+        <a href="#about">About the project</a>
       </div>
     </div>
   </footer>
