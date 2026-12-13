@@ -377,7 +377,8 @@
       .feature-grid, .privacy-list, .steps { grid-template-columns: 1fr; }
       .hero-actions .btn { flex: 1 1 auto; }
       .fc-score { right: 0; }
-      .fc-nudge { left: 0; }
+      /* Less depth and tilt on phones, so the card stays inside the screen */
+      .fc-nudge { left: 4%; --z: 40px; --ry0: 8deg; }
       .fc-buddy { display: none; } /* three cards are enough on a phone */
       .mock-row { grid-template-columns: 1fr 64px 62px; }
       .footer-grid { grid-template-columns: 1fr; }
@@ -456,8 +457,8 @@
             <div><strong>92% attention</strong><small>Focused · 6 min streak</small><div class="meter"><span></span></div></div>
           </div>
           <div class="float-card fc-nudge">
-            <span class="float-icon amber"><i class="ph-light ph-hand-waving"></i></span>
-            <div><strong>Gentle nudge sent</strong><small>Focus lapse · 4 s ago</small></div>
+            <span class="float-icon green"><i class="ph-light ph-check-circle"></i></span>
+            <div><strong>Attendance taken</strong><small>22 of 24 students joined</small></div>
           </div>
           <div class="float-card fc-buddy">
             <span class="float-icon"><i class="ph-light ph-chat-circle-text"></i></span>
