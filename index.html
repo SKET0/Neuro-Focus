@@ -357,6 +357,14 @@
       .center-nav { gap: 20px; }
     }
 
+    /* Narrower windows: less 3D depth and tilt, so the outer cards stay inside the window */
+    @media (max-width: 1100px) {
+      .fc-live { --z: 30px; --ry0: 8deg; }
+      .fc-score { --z: 20px; --ry0: -8deg; }
+      .fc-nudge { left: 2%; --z: 30px; --ry0: 8deg; }
+      .fc-buddy { right: 2%; --z: 30px; --ry0: -8deg; }
+    }
+
     @media (max-width: 900px) {
       .center-nav { display: none; }
       .hero-grid { grid-template-columns: 1fr; min-height: 0; padding: 40px 0 24px; gap: 8px; }
@@ -386,6 +394,12 @@
       .hub-card { padding: 24px 20px; }
       .stat { padding: 20px 18px 18px; }
       .stat strong { font-size: 26px; }
+    }
+
+    /* Narrow phones: the two top cards don't fit side by side, so the second sits lower */
+    @media (max-width: 480px) {
+      .fc-live { top: 2%; left: 0; }
+      .fc-score { top: 24%; }
     }
     @media (max-width: 400px) {
       .nav-actions [data-session="nav-signin"] { display: none; }
