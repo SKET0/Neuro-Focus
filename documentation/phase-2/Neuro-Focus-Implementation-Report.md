@@ -1,15 +1,15 @@
 # Neuro-Focus Implementation Report
 
-As of 12 December 2026 · Muhammad Bilal Khalid
+As of 14 December 2026 · Muhammad Bilal Khalid
 
 ## How to use this report with ChatGPT
 
-This report is the single source of truth for the Phase 2 documentation of Neuro-Focus (FYP-F25-12), describing the system as it runs on 12 December 2026. Every feature listed here is built and live at https://neurofocus.site unless it is marked otherwise.
+This report is the single source of truth for the Phase 2 documentation of Neuro-Focus (FYP-F25-12), describing the system as it runs on 14 December 2026. Every feature listed here is built and live at https://neurofocus.site unless it is marked otherwise.
 
 Ground rules for writing from it:
 
 - Describe only what this report says is built. The trained attention model (LSTM) is live as an **opt-in beta** (a switch students turn on); the rule-based tracker is still the default. Write it that way.
-- Never claim accuracy, learning improvement or ADHD benefit beyond the numbers given here. The model results come from 12 people doing acted tasks and must be presented as preliminary.
+- Never claim accuracy, learning improvement or ADHD benefit beyond the numbers given here. The model results come from 13 people doing acted tasks and must be presented as preliminary.
 - Attention scores are **estimates** of where the face and eyes point, not a measure of comprehension. Keep that wording.
 - Neuro-Focus is a **focus monitoring system** for online classes, not a full learning-management system. Class announcements and assignments were removed in December 2026 (section *Changes from the Phase 1 proposal*); describe the system as it is now.
 - The Phase 1 proposal promised a Laravel + MySQL + FastAPI system. The built system uses a different stack; the report must say so and give the reasons, not hide it.
@@ -50,7 +50,7 @@ The goals of the proposal were kept, but the technology changed to a browser-fir
 | Database | MySQL | PostgreSQL (in Supabase) with Row Level Security | Access rules enforced inside the database, not only in page code; 14 versioned SQL updates |
 | Vision | OpenCV + MediaPipe on a server | MediaPipe Face Landmarker in the student's browser | Camera frames are processed on the device; nothing visual is uploaded |
 | AI prediction | FastAPI service running an LSTM | LSTM trained in PyTorch, exported to JSON, run in plain JavaScript in the browser | No video or features need to be sent to a server; no server cost; works offline once loaded |
-| Training data | Not specified | A recorder page; 12 people recorded acted focused and distracted tasks (a 13th recording is collected but not yet in the live model) | No public dataset matched the tracker's readings |
+| Training data | Not specified | A recorder page; 13 people recorded acted focused and distracted tasks | No public dataset matched the tracker's readings |
 | Fairness between people | One model for everyone | 20-second per-person calibration at the start of tracking | Eye shape, posture and camera angle differ a lot between people |
 | Webcam capture (FR-01) | "Continuously records live video and uses snippets" | Live camera is analysed frame by frame and never recorded or stored | Privacy: the proposal's own Objective 8 (privacy-preserving processing) |
 | Teacher view | "Monitor each student's webcam" | Teachers see each student's attention score and state, never video | Privacy and bandwidth; the original wording conflicted with Objective 8 |
@@ -74,7 +74,7 @@ Eight of the ten Phase 1 functional requirements are met and live, FR-04 (LSTM p
 | FR-01 | Webcam capture | Done (changed) | Camera opened in the browser on the student's click; frames analysed about 8 times a second and never recorded |
 | FR-02 | Eye-gaze detection | Done | MediaPipe iris points give horizontal and vertical eye direction and eye openness |
 | FR-03 | Head-pose detection | Done | Head yaw, pitch and roll from MediaPipe's face transformation matrix, plus a nose-based head turn |
-| FR-04 | Attention prediction with LSTM | Live, opt-in beta | PyTorch LSTM trained on 12 people, run in the browser (matches PyTorch to 5 decimal places); students switch it on; the rules remain the default |
+| FR-04 | Attention prediction with LSTM | Live, opt-in beta | PyTorch LSTM trained on 13 people, run in the browser (matches PyTorch to 5 decimal places); students switch it on; the rules remain the default |
 | FR-05 | Dashboard analytics | Done | Teacher live board, pop-out window, Sessions history, attendance, all-students and attendance report pages; student Home, My progress and Focus coach |
 | FR-06 | Adaptive feedback | Done | Gentle nudges after 4 s looking away; "Feeling sleepy?" nudge for eyes closed; teacher board flags students to check in on |
 | FR-07 | AI engine (MediaPipe) | Done | MediaPipe Face Landmarker in the browser (same as FR-02/03) |
@@ -192,9 +192,9 @@ Other tracking work done this phase:
 
 ## AI attention model (LSTM)
 
-The trained LSTM is live as an opt-in beta: tested on people it never saw, it catches distraction far more often than the rules (72% against 26%) but wrongly flags about 1 in 8 focused moments (the rules about 1 in 100), so the rules stay the default.
+The trained LSTM is live as an opt-in beta: tested on people it never saw, it catches distraction far more often than the rules (68% against 26%) but wrongly flags about 1 in 9 focused moments (the rules about 1 in 100), so the rules stay the default.
 
-**Data collection.** A recorder page (https://neurofocus.site/pages/model-data.html; not linked from the app, but it links back to the main site) guides a participant through a 20-second look-at-the-screen calibration, then about 6 minutes of tasks, each done twice in random order with beeps: read a text and follow a moving dot (labelled focused); use your phone, look away and act tired (labelled distracted). It saves the 8 tracker numbers per reading to a CSV the participant downloads. No video or pictures are kept and nothing is uploaded. Participants use a code (P01, P02…), never their name, and tick a consent box. Each file records the tracker version so recordings made with different tracker rules are never mixed. Twelve people are in the live model (P01–P05, P07, P08, P10, P11, P15, P16, P23); a thirteenth (P21) has been recorded and checked. The aim is 25–30 people.
+**Data collection.** A recorder page (https://neurofocus.site/pages/model-data.html; not linked from the app, but it links back to the main site) guides a participant through a 20-second look-at-the-screen calibration, then about 6 minutes of tasks, each done twice in random order with beeps: read a text and follow a moving dot (labelled focused); use your phone, look away and act tired (labelled distracted). It saves the 8 tracker numbers per reading to a CSV the participant downloads. No video or pictures are kept and nothing is uploaded. Participants use a code (P01, P02…), never their name, and tick a consent box. Each file records the tracker version so recordings made with different tracker rules are never mixed. Thirteen people are in the live model (P01–P13; the codes were renumbered in December 2026 so they run without gaps). The aim is 25–30 people.
 
 **Training** (`ml/train_lstm.py`, PyTorch): windows of 16 readings (about 2 s), a new window every 4 readings; the first second of each task skipped; unusable readings are gaps, never inputs. Model: one LSTM layer with 24 hidden units and one output (probability of focused); 40 epochs, Adam, learning rate 0.005, classes weighted equally. Three training additions:
 
@@ -206,22 +206,22 @@ Testing is leave-one-person-out: each person is tested by a model trained only o
 
 **In the browser** (`scripts/tracking/attention-model.js`): the exported weights and calibration settings are run in plain JavaScript; tests confirm it gives the same output as PyTorch to 5 decimal places, applies the baseline the same way, and smooths the score as described. If the model file is missing or from another tracker version, the rules are used.
 
-**Results (12 people, leave-one-person-out, acted tasks):**
+**Results (13 people, leave-one-person-out, acted tasks):**
 
 | Measure | Trained model (as the app shows it, smoothed) | Rules |
 | --- | --- | --- |
-| Balanced accuracy | 79.3% | 62.8% |
-| Distracted moments caught | 71.6% | 26.3% |
-| Focused moments left alone | 87.0% | 99.3% |
-| Focused / not-focused switches per minute | 2.1 | 3.2 |
+| Balanced accuracy | 78.4% | 62.6% |
+| Distracted moments caught | 67.6% | 26.0% |
+| Focused moments left alone | 89.3% | 99.3% |
+| Focused / not-focused switches per minute | 1.6 | 2.9 |
 
-Raw (unsmoothed) model: accuracy 77.8%, balanced accuracy 76.9%, precision 77.6%, F1 73.5%, AUC 83.1% (rules: 67.1%, 62.8%, 96.6%, 41.4%, 76.6%).
+Raw (unsmoothed) model: accuracy 77.4%, balanced accuracy 76.4%, precision 78.4%, F1 72.7%, AUC 84.1% (rules: 66.7%, 62.6%, 96.8%, 41.0%, 74.7%).
 
-By task (raw model vs rules): read 88% vs 100%; follow the dot 81% vs 99%; use phone 62% vs 8%; look away 83% vs 64%; act tired 65% vs 11%.
+By task (raw model vs rules): read 85% vs 100%; follow the dot 85% vs 99%; use phone 61% vs 7%; look away 84% vs 66%; act tired 60% vs 10%.
 
-Screen-edge test (focused moments with the head turned a further 10°, 15° and 20°): the model keeps 86%, 84% and 81% as focused; the rules 99%, 96% and 88%. Before the screen-edge training the model kept about 61% at 15°. The team reported that looking at screen corners is flagged far less on the live site.
+Screen-edge test (focused moments with the head turned a further 10°, 15° and 20°): the model keeps 87%, 86% and 85% as focused; the rules 99%, 97% and 88%. Before the screen-edge training the model kept about 61% at 15°. The team reported that looking at screen corners is flagged far less on the live site.
 
-Caveats to state: results vary by about ±3 points between training runs with different random starts, so differences smaller than that are not meaningful; per-person results range from 52% (P23) to 96% (P01); participants whose acted "phone" and "tired" tasks barely differed from reading (e.g. P08) are scored low because their readings look focused. These are acted tasks, not real lessons.
+Caveats to state: results vary by about ±3 points between training runs with different random starts, so differences smaller than that are not meaningful; per-person results range from 57% (P13) to 95% (P01); participants whose acted "phone" and "tired" tasks barely differed from reading (e.g. P07) are scored low because their readings look focused. These are acted tasks, not real lessons.
 
 **Status and next steps:** collect more recordings (aim 25–30), retrain, and make the model the default only if it leaves focused students alone about 95% of the time. The old placeholder `backend/ai_service.py` (a FastAPI stub that only simulates a score) is not used by the app and can be removed.
 
@@ -322,11 +322,11 @@ Accounts and environments: local development runs at http://localhost:8000 (`pyt
 
 ## Limitations and future work
 
-The main limitation is evidence, not features: the attention model has acted data from 12 people, and there is no usability study or long-session test yet.
+The main limitation is evidence, not features: the attention model has acted data from 13 people, and there is no usability study or long-session test yet.
 
 Limitations to state honestly in the report:
 
-- **Model data:** 12 people, acted tasks, not real lessons; it still wrongly flags about 1 in 8 focused moments; weakest on tiredness and phone use when posture barely changes; results move about ±3 points between training runs.
+- **Model data:** 13 people, acted tasks, not real lessons; it still wrongly flags about 1 in 9 focused moments; weakest on tiredness and phone use when posture barely changes; results move about ±3 points between training runs.
 - **What is measured:** scores estimate where the face and eyes point. Looking away is not proof of distraction (a student may be thinking or reading notes), and looking at the screen is not proof of understanding.
 - **Calibration:** the trained model assumes the student looks at the screen for the first 20 seconds; a student who looks away then gets a wrong baseline; posture changes after calibration lower accuracy.
 - **Trust:** live scores come from the student's browser and could be faked by a determined student; attendance and saved history are checked by the database.
@@ -345,8 +345,9 @@ Phase 2 development ran from 4 October 2026; since mid-November the work went in
 | Date | Change | Summary |
 | --- | --- | --- |
 | 12 Dec 2026 | Focus monitoring redesign | Announcements and assignments removed; quizzes renamed Assessments; teacher Pop out window; Live focus board as one calm list with Trends folded away; homepage, privacy page and README updated |
-| 4 Dec 2026 | Database restored | The free Supabase project paused between 28 Nov and 2 Dec and was restored; recording P21 checked |
-| 17 Nov 2026 | Model on 12 people | P07 and P08 added; seed-to-seed variation measured |
+| 14 Dec 2026 | Model on 13 people | A 13th recording added; participant codes renumbered P01–P13 without gaps |
+| 4 Dec 2026 | Database restored | The free Supabase project paused between 28 Nov and 2 Dec and was restored; a 13th recording checked |
+| 17 Nov 2026 | Model on 12 people | Two more people added; seed-to-seed variation measured |
 | 17 Nov 2026 | Screen-edge fix | Training with turned and tilted copies of focused windows; screen-edge test; confirmed on the live site |
 | 17 Nov 2026 | Hosting moved to Vercel | Netlify's free deploy credits ran out; DNS moved; HTTPS on neurofocus.site |
 | 16 Nov 2026 | Trained model live (beta) | Opt-in switch; 20-second calibration; score smoothed over about 3 s; trained on 10 people at the time |
@@ -391,7 +392,7 @@ Open questions for the team:
 - [ ] Confirm with the supervisor/coordinators that the stack change (Supabase instead of Laravel/MySQL/FastAPI) is accepted and how to present it.
 - [ ] Confirm how to present the removal of assignment upload (FR-08 in the proposal's Table 2.2).
 - [ ] Ask whether Zoom/Meet attendance sync through their APIs is expected, or whether the floating window and teacher pop-out meet FR-10.
-- [ ] Collect more recordings (aim 25–30 people) and decide whether the final report uses the 12-person results or a later retrain.
+- [ ] Collect more recordings (aim 25–30 people) and decide whether the final report uses the 13-person results or a later retrain.
 - [ ] Decide whether to run a short usability study (e.g. System Usability Scale) with recording participants.
 - [ ] Take screenshots of each main screen for the user manual and design chapters.
 - [ ] Confirm title-page details (supervisor, IDs, submission date).
