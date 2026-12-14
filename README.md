@@ -25,7 +25,7 @@ A student-centered classroom prototype built with static HTML/CSS/JavaScript, Su
 
 ## Live site (https://neurofocus.site)
 
-The site is hosted on **Vercel** (free Hobby plan), which publishes `main` automatically on every push. `vercel.json` tells it to publish only the website files (`index.html`, the redirect pages, `pages/`, `scripts/`, `styles/`, `assets/`) and adds two security headers; the report drafts, backend, database, Supabase project files, ML training, tests and tools are never public. The tests run separately on GitHub (`.github/workflows/tests.yml`): a red cross on a commit means a check failed, but Vercel still publishes it, so fix it straight away. (Until November 2026 the site was on Netlify, whose free plan allows only about 20 publishes a month.)
+The site is hosted on **Vercel** (free Hobby plan), which publishes `main` automatically on every push. `vercel.json` tells it to publish only the website files (`index.html`, the redirect pages, `pages/`, `scripts/`, `styles/`, `assets/`) and adds two security headers; the report drafts, database, Supabase project files, ML training, tests and tools are never public. The tests run separately on GitHub (`.github/workflows/tests.yml`): a red cross on a commit means a check failed, but Vercel still publishes it, so fix it straight away. (Until November 2026 the site was on Netlify, whose free plan allows only about 20 publishes a month.)
 
 The domain is registered at Namecheap and its DNS stays there (**Advanced DNS**), so the email records below are untouched. For the website: an **A record** at `@` → `216.198.79.1` and a **CNAME** `www` → `913f0342c5850a76.vercel-dns-017.com` (the values Vercel shows under **Project → Settings → Domains**). On Vercel, `neurofocus.site` is the primary address (connected to Production) and `www.neurofocus.site` redirects to it with a 308. Vercel's own address for the project is `neuro-focus-ashy.vercel.app` (`neuro-focus.vercel.app` belongs to someone else).
 
@@ -58,7 +58,6 @@ scripts/
 assets/images/             Images
 assets/models/             Trained attention model (attention-lstm.json)
 ml/                        Attention model training (train_lstm.py); recordings go in ml/data/ (not committed)
-backend/                   Optional Python prediction service (not used by the web app yet)
 tools/                     Local dev server
 supabase/                  Supabase config, Edge Functions and SQL migrations
 tests/                     Automated tests: tracker rules, drowsiness, meeting links and database access rules
@@ -235,18 +234,9 @@ Run `supabase/migrations/20261009000000_tracking_quality.sql` once in **Supabase
 
 Until it is run, the app still works: unavailable and break samples aren't saved (they show as gaps), and a session's tracked time is its measured time, so its percentage keeps the same meaning. Attendance never depends on any of this.
 
-## Class Posts and Assignments update (removed from the app)
+## Class Posts and Assignments (removed from the app)
 
-In December 2026 the class Posts and Assignments tabs were taken out so Neuro-Focus stays a focus monitoring system, not a full classroom. The database update below is still part of the migration history and its tables stay in place (nothing in the app reads them any more).
-
-Run `supabase/migrations/20261010000000_class_posts_assignments.sql` once in **Supabase Dashboard → SQL Editor**, after the tracking quality update. It is safe to run again and doesn't change any existing table or row.
-
-- **Posts:** the class's teacher publishes announcements; the class's students read them.
-- **Assignments:** title, instructions, optional deadline, optional "marks out of" and an optional attachment. Students upload one file each and can replace it until the deadline. The teacher sees every submission, downloads the files and gives optional marks and feedback.
-- **Privacy:** files go in the private `class-files` bucket (20 MB, documents and images only) and are only opened through one-minute signed links. A student sees only their own submission; classmates and other classes see nothing. Submitting and marking go through `submit_assignment()` and `mark_submission()`, which check membership, the deadline, the student's own folder, the file type and size, and the marks range.
-- Personal notes (`student_notes`) are separate and unchanged.
-
-Until it is run, the Posts and Assignments tabs say the update is needed; everything else keeps working.
+In December 2026 the class Posts and Assignments tabs were taken out so Neuro-Focus stays a focus monitoring system, not a full classroom. Their database update, `supabase/migrations/20261010000000_class_posts_assignments.sql`, stays in the migration history because later updates are run after it; on a fresh setup, run it in order like the others. Nothing in the app reads its tables any more.
 
 ## Class Quizzes update (shown as Assessments)
 

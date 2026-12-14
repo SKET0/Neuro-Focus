@@ -93,7 +93,7 @@ a.brand-box:hover { background: var(--nf-hover, #17171b); }
 }
 
 @media (max-width: 640px) {
-  /* Phones: just the way up one level and the current page ("Biology / Posts"). */
+  /* Phones: just the way up one level and the current page ("Biology / Assessments"). */
   .breadcrumbs { min-width: 0; overflow: hidden; }
   .breadcrumbs > :nth-last-child(n+4) { display: none; }
   .breadcrumbs .crumb-link { max-width: 38vw; overflow: hidden; text-overflow: ellipsis; }

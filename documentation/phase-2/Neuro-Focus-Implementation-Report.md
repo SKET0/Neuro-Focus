@@ -93,7 +93,7 @@ Non-functional requirements:
 | Reliability | Unusable camera frames are recorded as "unavailable", never as 0; offline readings are queued; sessions left open are closed automatically |
 | Scalability | Supabase handles many classes; not load-tested yet (open item) |
 | Usability | Guided tours for new students and teachers; plain-language labels; works on phone widths; simplified dashboards; no formal usability study yet (open item) |
-| Availability | Hosted on Vercel + Supabase; a scheduled job reads the database every 3 days so the free Supabase project stays awake (it still paused once, in early December, and was restored) |
+| Availability | Hosted on Vercel + Supabase; a scheduled job reads the database every day so the free Supabase project stays awake (when it ran every 3 days the project still paused once, in early December, and was restored) |
 
 ## Architecture
 
@@ -223,7 +223,7 @@ Screen-edge test (focused moments with the head turned a further 10°, 15° and 
 
 Caveats to state: results vary by about ±3 points between training runs with different random starts, so differences smaller than that are not meaningful; per-person results range from 57% (P13) to 95% (P01); participants whose acted "phone" and "tired" tasks barely differed from reading (e.g. P07) are scored low because their readings look focused. These are acted tasks, not real lessons.
 
-**Status and next steps:** collect more recordings (aim 25–30), retrain, and make the model the default only if it leaves focused students alone about 95% of the time. The old placeholder `backend/ai_service.py` (a FastAPI stub that only simulates a score) is not used by the app and can be removed.
+**Status and next steps:** collect more recordings (aim 25–30), retrain, and make the model the default only if it leaves focused students alone about 95% of the time. The old placeholder `backend/ai_service.py` (a FastAPI stub that only simulated a score) was removed in December, since the model runs in the browser.
 
 ## Online classes: Zoom and Google Meet
 
@@ -305,7 +305,7 @@ The site deploys itself: every push to the `main` branch on GitHub is published 
 
 | Tool / service | Used for |
 | --- | --- |
-| GitHub | Source code, version history, GitHub Actions (tests on every push; a job every 3 days that keeps the free Supabase project awake) |
+| GitHub | Source code, version history, GitHub Actions (tests on every push; a daily job that keeps the free Supabase project awake) |
 | Vercel | Hosting (from 17 November 2026; Netlify before); publishes only the website files (reports, tests, model data and database files stay private) |
 | Namecheap | The neurofocus.site domain and DNS; email forwarding for contact@neurofocus.site |
 | Supabase | Auth (email, Google), PostgreSQL, Realtime, Storage, Edge Function `learning-assistant` |
@@ -334,7 +334,7 @@ Limitations to state honestly in the report:
 - **Background tabs:** proven for 60 s hidden in Chrome on macOS and a few minutes by the team; longer periods, minimised windows and other browsers still need testing.
 - **Lighting, glasses and camera quality** affect tracking; frames that cannot be measured are shown as unavailable rather than guessed.
 - **No admin role** and no load testing with many simultaneous students.
-- **Free tiers:** the Supabase free project can pause (it did once in early December despite the keep-awake job); the AI assistant has daily limits.
+- **Free tiers:** the Supabase free project can pause (it did once in early December, when the keep-awake job ran every 3 days; it now runs daily); the AI assistant has daily limits.
 
 Future work: more recordings (25–30 people) and making the model the default if it leaves focused students alone about 95% of the time; slowly updating the baseline while a student is clearly focused (posture drift); Zoom/Meet attendance sync through their APIs; a browser extension that shows Neuro-Focus inside the meeting page; teacher insight linking assessment focus to correct answers; a usability study; splitting the largest code files before the viva.
 
@@ -373,7 +373,7 @@ Phase 2 development ran from 4 October 2026; since mid-November the work went in
 
 ## What to write next
 
-The existing working draft (`documentation/phase-2/NeuroFocus-Phase-2-Working-Draft.md`, dated 10 October) is out of date: it calls the LSTM a simulated stub, lists quiz monitoring and Zoom/Meet as missing, and describes posts and assignments; update it from this report chapter by chapter.
+The October working draft was out of date (it called the LSTM a simulated stub and described posts and assignments) and was removed from the repository in December; it is still in the Git history. Write each chapter from this report.
 
 | Report chapter | Feed it from these sections | Notes |
 | --- | --- | --- |

@@ -915,7 +915,7 @@ textarea.field-input { resize: vertical; min-height: 120px; line-height: 1.55; }
 .buddy-privacy .icon { width: 14px; height: 14px; }
 .tab-live { display: inline-flex; margin-left: 6px; }
 .class-hub-tabs { position: relative; } /* keeps the hidden ", live now" text inside the scrolling strip */
-/* A count on the Assignments tab: how many are still to hand in (student-class-overview.js) */
+/* A small count badge on a tab */
 .tab-count {
   display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 2px; border-radius: 999px;
   font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--primary-text); background: var(--accent);
@@ -963,11 +963,6 @@ textarea.field-input { resize: vertical; min-height: 120px; line-height: 1.55; }
 .ov-quiz-open { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: color-mix(in srgb, var(--accent) 6%, var(--surface-sunken)); }
 .ov-done { padding: 2px 2px 6px; font-size: 13.5px; font-weight: 600; color: var(--success-text); }
 .ov-more { padding: 2px; font-size: 12.5px; color: var(--text-muted); }
-.ov-post { padding: 12px 14px; border-radius: 12px; background: var(--surface-sunken); border: 1px solid var(--border); }
-.ov-post-body {
-  margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--text-soft); white-space: pre-wrap; overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
 .ov-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .chip-button {
   padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--text-soft);

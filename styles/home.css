@@ -570,13 +570,13 @@ button.text-link { border: 0; background: none; padding: 0; font: inherit; font-
 }
 
 /* =====================================================================
-   Class Posts and Assignments (student-classroom.js, teacher-classroom.js) and ⓘ buttons
+   Class page forms, lists and ⓘ buttons (Assessments, class settings)
    ===================================================================== */
 .classroom-setup { padding: 12px 14px; border-radius: 12px; font-size: 13px; color: var(--warning-text); background: color-mix(in srgb, var(--amber) 8%, transparent); border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--border)); }
 .classroom-form { gap: 8px; }
 .field-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-soft); margin-top: 6px; }
 .field-label .optional { font-weight: 500; color: var(--text-muted); }
-.classroom-form textarea, .feedback-input { resize: vertical; min-height: 70px; line-height: 1.5; }
+.classroom-form textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
 .form-actions .form-message { flex: 1; min-width: 200px; }
@@ -584,45 +584,11 @@ button.text-link { border: 0; background: none; padding: 0; font: inherit; font-
 .form-message:empty { display: none; }
 .form-message[data-state="error"] { color: var(--danger-text); }
 .form-message[data-state="success"] { color: var(--success-text); }
-.file-input { padding: 8px; font-size: 13px; }
-.file-input::file-selector-button { margin-right: 10px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface-raised); color: var(--text-main); padding: 5px 10px; font: inherit; cursor: pointer; }
-.assignment-composer summary { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 650; cursor: pointer; list-style: none; }
-.assignment-composer summary::-webkit-details-marker { display: none; }
-.assignment-composer summary .chip-icon { width: 30px; height: 30px; }
-.assignment-composer[open] summary { margin-bottom: 8px; }
-
-/* Posts */
-.post-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.post-item { padding: 14px 16px; border-radius: 14px; background: var(--surface-sunken); border: 1px solid var(--border); border-left: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); }
-.post-head { display: flex; align-items: center; gap: 10px; }
-.post-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
-.post-time { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
-.post-body { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--text-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
-.post-item .icon-btn {
-  width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--border-strong);
-  background: var(--surface-raised); color: var(--text-soft); cursor: pointer;
-}
-.post-item .icon-btn.danger:hover { color: var(--danger-text); border-color: color-mix(in srgb, var(--red) 40%, var(--border)); }
-.post-item .icon-btn .icon { width: 15px; height: 15px; }
-
-/* Assignments */
-.assignment-list, .assignment-cards { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.assignment-item, .assignment-toggle {
-  width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; text-align: left; cursor: pointer;
-  background: var(--surface-sunken); border: 1px solid var(--border); color: inherit; transition: border-color 0.15s ease;
-}
-.assignment-item:hover, .assignment-toggle:hover { border-color: var(--border-hover); }
-.assignment-item[data-state="soon"] { border-left: 3px solid var(--amber); }
-.assignment-item[data-state="closed"] { opacity: 0.85; }
+/* Lists (Assessments) */
+.assignment-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .assignment-text { flex: 1; min-width: 0; }
 .assignment-text b { display: block; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
 .assignment-text small { display: block; font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
-.assignment-count { font-size: 12.5px; color: var(--text-soft); white-space: nowrap; }
-.assignment-toggle .chevron { width: 16px; height: 16px; color: var(--text-muted); transition: transform 0.2s ease; flex: none; }
-.assignment-toggle[aria-expanded="true"] .chevron { transform: rotate(90deg); }
-.assignment-card-body { display: flex; flex-direction: column; gap: 12px; padding: 14px 4px 6px; }
-.assignment-instructions { font-size: 13.5px; line-height: 1.6; color: var(--text-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
-.assignment-body { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
 .back-to-list { margin-bottom: 8px; border: 0; background: none; padding: 0; cursor: pointer; }
 .danger-action:hover { color: var(--danger-text); border-color: color-mix(in srgb, var(--red) 40%, var(--border)); }
 .status-chip-sm { display: inline-flex; align-items: center; gap: 6px; width: fit-content; font-size: 11.5px; font-weight: 650; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); background: var(--surface-raised); white-space: nowrap; }
@@ -638,23 +604,6 @@ button.text-link { border: 0; background: none; padding: 0; font: inherit; font-
 .file-chip .icon { width: 15px; height: 15px; color: var(--accent); flex: none; }
 .file-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .file-chip small { color: var(--text-muted); font-size: 11.5px; white-space: nowrap; }
-.submission-box { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
-.submission-heading { font-size: 13px; }
-.submission-none, .submission-closed { font-size: 13px; color: var(--text-muted); }
-.submission-closed { color: var(--warning-text); }
-.submission-when, .submission-note { display: block; font-size: 12px; color: var(--text-muted); }
-.submission-note { color: var(--warning-text); }
-.submission-result { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--green) 7%, transparent); border: 1px solid color-mix(in srgb, var(--green) 25%, var(--border)); }
-.submission-feedback { margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--text-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
-.upload-form { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.upload-row { display: flex; gap: 8px; flex-wrap: wrap; }
-.upload-row .file-input { flex: 1; min-width: 200px; }
-.submissions-scroll { max-height: none; }
-.submissions-table td { vertical-align: top; }
-.submissions-table td:nth-child(2) { display: grid; gap: 6px; justify-items: start; }
-.marks-input { width: 80px; padding: 7px 9px; }
-.marks-of { margin-left: 6px; font-size: 12px; color: var(--text-muted); }
-.feedback-input { min-width: 200px; min-height: 54px; padding: 7px 9px; font-size: 13px; }
 
 /* ⓘ buttons (scripts/shared/info-popover.js) */
 .info-wrap { position: relative; display: inline-flex; vertical-align: middle; }
@@ -674,7 +623,6 @@ button.text-link { border: 0; background: none; padding: 0; font: inherit; font-
   .form-row { grid-template-columns: 1fr; }
   .info-pop { left: auto; right: -8px; transform: none; }
 }
-@media (prefers-reduced-motion: reduce) { .assignment-toggle .chevron { transition: none; } }
 
 /* Quizzes (teacher-quizzes.js, student-quizzes.js) */
 #quizListCard .panel-head, #studentQuizListCard .panel-head { flex-wrap: wrap; }
