@@ -3,11 +3,12 @@
 // estimated score and engagement. Frames that can't be measured (no face, more than one face,
 // face partly out of view, too far away, eyes not visible) give "Tracking unavailable" with no
 // score, never a score of 0. During the focus timer's break readings are marked as a break.
-// The score comes from the rules in gaze-reading.js. A student can switch on the trained attention
-// model instead ("Trained model (beta)", off by default, while it's still being tested): it then
-// scores once it has their baseline (their first 20 seconds looking at the screen, kept for as long
-// as the page is open) and about two seconds of readings. Until then, or if the model can't load,
-// the rules score.
+// The score comes from the trained attention model (attention-model.js), the only scorer. It first
+// learns the student's baseline (their first 20 seconds in front of the screen, kept for as long as
+// the page is open), then needs about two seconds of readings; until then the reading says
+// "Getting to know your face" / "Starting up" and nothing is counted. gaze-reading.js still decides
+// whether a frame can be measured at all (one face, in view, eyes visible) and spots eyes closed
+// for 3 seconds or more: the model only sees usable frames, so it can't see closed eyes itself.
 import { assessFrame, createReadingFilter } from "./gaze-reading.js";
 import { loadFaceLandmarker } from "./face-model.js";
 import { every } from "../shared/background-clock.js";
@@ -25,7 +26,7 @@ if (video) {
   const placeholder = document.querySelector("#cameraPlaceholder");
 
   const defaultStartLabel = "Start attention tracking";
-  const defaultMessage = "Gaze and head orientation are processed on this device.";
+  const defaultMessage = "Your face and eyes are analysed on this device. No video is recorded or sent.";
 
   let stream;
   let landmarker;
@@ -34,14 +35,12 @@ if (video) {
   let startToken = 0; // a stop while the camera is still starting cancels that start
   let starting = false;
   const filter = createReadingFilter();
-  let model = null;        // the trained attention model, or null to keep using the rules
+  let model = null;        // the trained attention model
   let modelWindow = null;  // its last two seconds of usable readings
   let calibration = null;  // the student's baseline for the model
   const smoother = createScoreSmoother(); // the model's answers, averaged over about 3 seconds
-  const modelToggle = document.querySelector("#modelToggle");
-  const modelOn = () => Boolean(modelToggle?.checked && model);
 
-  // A rules reading with the model's estimate instead: score = smoothed probability of focused.
+  // A measured reading with the model's estimate: score = smoothed probability of focused.
   function withModel(reading, { probability, focused }) {
     return {
       ...reading,
@@ -51,6 +50,9 @@ if (video) {
       source: "model"
     };
   }
+
+  // While the model is still learning the baseline or filling its first window: nothing to count.
+  const notYet = (timestamp, reason) => ({ timestamp, tracking: "unavailable", reason, score: null, engagement: null, state: SAMPLE_STATE.UNAVAILABLE, gazeRatio: null });
 
   function resetReadings() {
     filter.reset();
@@ -73,23 +75,25 @@ if (video) {
     if (reading.tracking === "break") {
       showStatus("On a break · readings aren’t counted", "Tracking continues after your break.");
       if (scoreOutput) scoreOutput.textContent = "Break";
+    } else if (reading.reason === "calibrating") {
+      showStatus(`Getting to know your face · look at your screen (${Math.round(calibration.progress * 100)}%)`,
+        "For the first 20 seconds the model learns how your face and eyes look when you're focused. Nothing is counted yet.");
+      if (scoreOutput) scoreOutput.textContent = "…";
+    } else if (reading.reason === "starting") {
+      showStatus("Starting up · look at your screen", "The model needs about two seconds of readings. Nothing is counted yet.");
+      if (scoreOutput) scoreOutput.textContent = "…";
     } else if (reading.tracking === "unavailable") {
       const reason = REASONS[reading.reason] || "Can’t measure right now";
       showStatus(`Tracking unavailable · ${reason}`, reading.reason === "multiple-faces"
         ? "Only one face should be in view. Nothing is counted until then."
         : "Make sure your face is in view and well lit. Nothing is counted until tracking is back.");
       if (scoreOutput) scoreOutput.textContent = "Unavailable";
-    } else if (reading.source === "model") {
-      showStatus(reading.engagement === ENGAGEMENT.LOOKING_AWAY ? "Not focused" : "Focused",
-        "Estimated on this device by the trained attention model, from your face and eyes over the last few seconds.");
-      if (scoreOutput) scoreOutput.textContent = `${reading.score}%`;
-    } else if (reading.calibrating) {
-      showStatus(`Calibrating · look at your screen (${Math.round(calibration.progress * 100)}%)`,
-        "For the first 20 seconds the tracker learns how your face and eyes look when you're focused.");
+    } else if (reading.drowsy) {
+      showStatus("Eyes closed", "Your eyes have been closed for a few seconds.");
       if (scoreOutput) scoreOutput.textContent = `${reading.score}%`;
     } else {
-      showStatus(reading.engagement === "looking-away" ? "Looking away" : "Looking at the screen",
-        "Worked out on this device from where your face and eyes point.");
+      showStatus(reading.engagement === ENGAGEMENT.LOOKING_AWAY ? "Not focused" : "Focused",
+        "Estimated on this device by the trained attention model, from your face and eyes over the last few seconds.");
       if (scoreOutput) scoreOutput.textContent = `${reading.score}%`;
     }
   }
@@ -111,19 +115,20 @@ if (video) {
       const result = landmarker.detectForVideo(video, performance.now());
       const aspect = video.videoWidth ? video.videoHeight / video.videoWidth : 0.75;
       const assessment = assessFrame(result.faceLandmarks || [], result.facialTransformationMatrixes || [], aspect);
-      // Only usable readings go into the model's window; a gap of more than 600 ms restarts it.
+      // Is the frame measurable, and have the eyes been closed for 3 s or more? (gaze-reading.js)
       let reading = filter.next(assessment, now);
-      // The baseline only counts readings where the rules say the student is looking at the screen.
-      if (modelOn() && !calibration.ready && assessment.usable && reading?.engagement === ENGAGEMENT.ON_SCREEN) {
-        calibration.add(assessment.features, now);
-      }
-      const probability = modelOn() && assessment.usable && calibration.ready
+      // The baseline is the median of the first 20 s of usable readings, so a short glance away
+      // doesn't move it. Only usable readings go into the model's window; a gap of more than
+      // 600 ms restarts it.
+      if (!calibration.ready && assessment.usable) calibration.add(assessment.features, now);
+      const probability = assessment.usable && calibration.ready
         ? modelWindow.push(calibrated(model, assessment.features, calibration.baseline), now)
         : null;
       if (!reading) return; // a short glitch such as a blink: the last reading still stands
-      if (reading.tracking === "unavailable") { modelWindow?.reset(); smoother.reset(); }
+      if (reading.tracking === "unavailable") { modelWindow.reset(); smoother.reset(); }
+      else if (reading.drowsy) smoother.reset(); // eyes closed 3 s+: measured, lowest score
       else if (probability !== null) reading = withModel(reading, smoother.next(probability, now));
-      else reading = { ...reading, source: "rules", calibrating: modelOn() && !calibration.ready };
+      else reading = notYet(now, calibration.ready ? "starting" : "calibrating");
       showReading(reading);
       publish(reading);
     } catch (error) {
@@ -134,12 +139,13 @@ if (video) {
     }
   }
 
-  // Loads the trained model, only once the switch is on. Without it (file missing or from another
-  // tracker version) the rules keep scoring.
+  // Loads the trained model once. Without it (file missing or from another tracker version)
+  // tracking can't run.
   async function prepareModel() {
-    if (!modelToggle?.checked || model) return;
+    if (model) return;
     const trained = await loadAttentionModel();
-    if (!trained || model) return;
+    if (!trained) throw new Error("The attention model couldn't load");
+    if (model) return;
     model = trained;
     modelWindow = createModelWindow(model);
     calibration = createCalibration(model);
@@ -149,13 +155,6 @@ if (video) {
     const [faces] = await Promise.all([landmarker ?? loadFaceLandmarker(), prepareModel()]);
     landmarker = faces;
   }
-
-  // Switching mid-session: the model starts from a fresh window (and calibrates first if needed).
-  modelToggle?.addEventListener("change", () => {
-    modelWindow?.reset();
-    smoother.reset();
-    if (modelToggle.checked && timer) void prepareModel();
-  });
 
   function cameraProblem(error) {
     switch (error?.name) {
@@ -207,7 +206,7 @@ if (video) {
         await loadAnalyzer();
       } catch (error) {
         console.error("Face model load error", error);
-        if (token === startToken) stop({ status: "Tracking unavailable", detail: "The face model couldn’t load. Check your internet connection, then try again." });
+        if (token === startToken) stop({ status: "Tracking unavailable", detail: "The face or attention model couldn’t load. Check your internet connection, then try again." });
         return;
       }
       if (token !== startToken) return;

@@ -37,6 +37,8 @@ ok("break reading has no score", normalizeReading(onBreak()).score === null && n
 ok("older teacher pages still get a state name", legacyState(normalizeReading(unavailable())) === "Unavailable" && legacyState(normalizeReading(away())) === "Distracted");
 ok("unavailable reading says 'Tracking unavailable' with the reason", describeReading(normalizeReading(unavailable("multiple-faces"))).label === "Tracking unavailable" && describeReading(normalizeReading(unavailable("multiple-faces"))).detail === "More than one face in view");
 ok("looking away is labelled as an estimate", describeReading(normalizeReading(away())).detail === "Estimate");
+ok("while the model learns the student's face, nothing is scored", normalizeReading(unavailable("calibrating")).score === null && normalizeReading(unavailable("calibrating")).reason === "calibrating");
+ok("the teacher sees why: 'Getting to know the student's face' / 'Starting up'", describeReading(normalizeReading(unavailable("calibrating"))).detail.startsWith("Getting to know") && describeReading(normalizeReading(unavailable("starting"))).detail === "Starting up");
 
 // ---------- Session numbers ----------
 section("Student looks briefly away");

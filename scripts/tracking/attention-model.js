@@ -4,12 +4,12 @@
 //
 // The model reads the last 16 usable readings (about 2 seconds). Unusable readings are gaps,
 // never inputs, the same as in training: a gap of more than 600 ms starts a new window, and
-// until 16 readings are collected there's no model score (the rules give the score meanwhile).
+// until 16 readings are collected there's no score yet (the tracker says "Starting up" and counts nothing).
 //
 // Calibration: eye openness, face size and the up/down readings differ a lot from person to
 // person (and camera to camera), so the model reads those as differences from the student's own
 // baseline: the median over their first 20 seconds looking at the screen (at least 40 readings).
-// Until the baseline is ready the rules give the score.
+// Until the baseline is ready the tracker says "Getting to know your face" and counts nothing.
 import { TRACKER_VERSION } from "./gaze-reading.js";
 
 const MODEL_URL = new URL("../../assets/models/attention-lstm.json", import.meta.url);
@@ -175,8 +175,8 @@ export function createModelWindow(model, { maxGapMs = MAX_GAP_MS } = {}) {
   };
 }
 
-// Loads the model file once. Resolves to null if there's no usable model, so the app keeps
-// using the rules.
+// Loads the model file once. Resolves to null if there's no usable model; the tracker then
+// can't start and says so.
 let loading = null;
 export function loadAttentionModel() {
   loading ??= fetch(MODEL_URL)

@@ -8,7 +8,7 @@ This report is the single source of truth for the Phase 2 documentation of Neuro
 
 Ground rules for writing from it:
 
-- Describe only what this report says is built. The trained attention model (LSTM) is live as an **opt-in beta** (a switch students turn on); the rule-based tracker is still the default. Write it that way.
+- Describe only what this report says is built. Since 14 December 2026 the trained attention model (LSTM) is the only system that scores focus; the earlier hand-set gaze and head rules no longer score it. Write it that way.
 - Never claim accuracy, learning improvement or ADHD benefit beyond the numbers given here. The model results come from 13 people doing acted tasks and must be presented as preliminary.
 - Attention scores are **estimates** of where the face and eyes point, not a measure of comprehension. Keep that wording.
 - Neuro-Focus is a **focus monitoring system** for online classes, not a full learning-management system. Class announcements and assignments were removed in December 2026 (section *Changes from the Phase 1 proposal*); describe the system as it is now.
@@ -34,10 +34,10 @@ Neuro-Focus is a live web platform that monitors students' focus during online c
 | Front end | Static HTML, CSS and JavaScript (ES modules), no framework |
 | Back end | Supabase: Auth, PostgreSQL with Row Level Security, Realtime channels, Storage, one Edge Function (TypeScript) |
 | Computer vision | Google MediaPipe Face Landmarker (478 face points + iris + head pose matrix), running in the student's browser |
-| AI | Attention model = a small LSTM trained in PyTorch on recordings collected for this project and run in the browser in plain JavaScript (opt-in beta); NeuroBuddy study assistant (Google Gemini, via an Edge Function) |
+| AI | Attention model = a small LSTM trained in PyTorch on recordings collected for this project and run in the browser in plain JavaScript (the main focus scorer); NeuroBuddy study assistant (Google Gemini, via an Edge Function) |
 | Online classes | Zoom and Google Meet links per class; a floating focus window for students and a pop-out monitoring window for teachers during the call |
 | Privacy | Video never leaves the student's device; only numbers (score, state, focus share) are sent or stored |
-| Tests | 424 automated checks in 4 suites, run on every push by GitHub Actions |
+| Tests | 426 automated checks in 4 suites, run on every push by GitHub Actions |
 | Phase 2 period | Development from 4 October 2026; submission planned for December 2026 |
 
 ## Changes from the Phase 1 proposal
@@ -67,14 +67,14 @@ Note for the report: the proposal's requirement numbering is inconsistent (in Ta
 
 ## Requirements status
 
-Eight of the ten Phase 1 functional requirements are met and live, FR-04 (LSTM prediction) is live as an opt-in beta, and FR-08 (assignment upload) was built and then removed as a scope change.
+Eight of the ten Phase 1 functional requirements are met and live, FR-04 (LSTM prediction) is live as the main focus scorer, and FR-08 (assignment upload) was built and then removed as a scope change.
 
 | ID (Table 2.2) | Requirement | Status | How it is met |
 | --- | --- | --- | --- |
 | FR-01 | Webcam capture | Done (changed) | Camera opened in the browser on the student's click; frames analysed about 8 times a second and never recorded |
 | FR-02 | Eye-gaze detection | Done | MediaPipe iris points give horizontal and vertical eye direction and eye openness |
 | FR-03 | Head-pose detection | Done | Head yaw, pitch and roll from MediaPipe's face transformation matrix, plus a nose-based head turn |
-| FR-04 | Attention prediction with LSTM | Live, opt-in beta | PyTorch LSTM trained on 13 people, run in the browser (matches PyTorch to 5 decimal places); students switch it on; the rules remain the default |
+| FR-04 | Attention prediction with LSTM | Live, main scorer | PyTorch LSTM trained on 13 people, run in the browser (matches PyTorch to 5 decimal places); it scores every student's focus after a 20-second calibration |
 | FR-05 | Dashboard analytics | Done | Teacher live board, pop-out window, Sessions history, attendance, all-students and attendance report pages; student Home, My progress and Focus coach |
 | FR-06 | Adaptive feedback | Done | Gentle nudges after 4 s looking away; "Feeling sleepy?" nudge for eyes closed; teacher board flags students to check in on |
 | FR-07 | AI engine (MediaPipe) | Done | MediaPipe Face Landmarker in the browser (same as FR-02/03) |
@@ -82,7 +82,7 @@ Eight of the ten Phase 1 functional requirements are met and live, FR-04 (LSTM p
 | FR-09 | Assessment monitoring | Done | Monitored assessments require the camera; focus saved per question; teacher sees it live and in results |
 | FR-10 | Platform integration (Zoom, Google Meet) | Done | Class meeting link, "Join on Zoom/Meet", student floating focus window, teacher pop-out window, tracking continues behind the meeting |
 
-Objectives (section 1.3): 1 (gaze and head pose), 3 (real-time scores), 4 (teacher dashboard), 5 (adaptive prompts), 6 (monitored assessments), 7 (Zoom/Meet) and 8 (privacy) are met. Objective 2 (LSTM) is met as an opt-in beta with preliminary results.
+Objectives (section 1.3): 1 (gaze and head pose), 3 (real-time scores), 4 (teacher dashboard), 5 (adaptive prompts), 6 (monitored assessments), 7 (Zoom/Meet) and 8 (privacy) are met. Objective 2 (LSTM) is met: the LSTM is the main focus scorer, with preliminary results from 13 people.
 
 Non-functional requirements:
 
@@ -105,7 +105,7 @@ The shared doc has this as a drawn diagram. In text form:
 Student's browser (video stays here)
   MediaPipe face tracker   camera frames stay here; 478 points + head pose
         |
-  Attention score          rules by default, or the trained LSTM (beta); 8 readings a second
+  Attention score          the trained LSTM; 8 readings a second
         |                        --saved-->  Supabase PostgreSQL + RLS (14 updates)
   Student pages            focus, classes, assessments, notes, NeuroBuddy, floating focus window
         |                        --live--->  Supabase Realtime channels (live scores, who's online)
@@ -130,7 +130,7 @@ Students get a personal focus space (solo focus, notes, AI help, progress) and a
 | Sign-up and sign-in | Email + password (with confirmation email and password reset) or Google; choose Student or Teacher at sign-up |
 | Home | One main action chosen from real data (back to a live session, join a live class, continue a note, start focusing); small charts (focus score, focus time this week, day streak); Today checklist; Jump back in; a Focus coach tip |
 | Solo focus | Attention tracker with live score and state, focus timeline (last 2 minutes), Pomodoro-style focus timer with breaks, micro-goals (small steps), nudges and optional chime; private to the student |
-| Trained model (beta) | A switch under the camera turns on the trained LSTM; the first 20 seconds calibrate to the student's own face ("Calibrating · look at your screen"); the score is then averaged over about 3 seconds |
+| Trained model | The trained LSTM scores focus for everyone; the first 20 seconds calibrate to the student's own face ("Getting to know your face · look at your screen", nothing counted yet); the score is then averaged over about 3 seconds |
 | Session summary | When a teacher ends a live session: duration, share of measured time on screen, attention over the session |
 | My progress | Saved sessions for 7 days, 30 days or all time: time focused, days focused, focus score, streak, chart, session list, Focus coach |
 | Focus coach | Practical tips from the student's own sessions; states what each tip is based on; never claims a technique improves focus |
@@ -171,7 +171,7 @@ From frame to score:
 2. Each frame is checked: exactly one face, fully in view, close enough (3D eye width at least 2.5% of the frame width, allowing for head turn), eyes open enough (lid gap at least 10% of eye width).
 3. A usable frame gives 8 numbers: horizontal and vertical eye direction, eye openness, signed head turn, face size, head yaw, pitch and roll.
 4. Rule-based score (the default): smoothed eye direction and head turn; looking aside if the iris is outside 36–64% of the eye or the head is turned past 25% of the face width. Score = share of the last ~2 s pointed at the screen (10–100).
-5. Trained-model score (opt-in beta): after the 20-second calibration, the last 16 usable readings go through the LSTM; the probability of being focused is averaged over about 3 seconds and only switches to "not focused" below 40% and back above 60%, so it does not flicker.
+5. Trained-model score: after the 20-second calibration (during which nothing is counted), the last 16 usable readings go through the LSTM; the probability of being focused is averaged over about 3 seconds and only switches to "not focused" below 40% and back above 60%, so it does not flicker.
 6. The reading goes to the student's screen, the saved history (one sample every 5 s) and, during a live session, to the teacher (about once a second).
 
 | State | Meaning | Counted? |
@@ -192,7 +192,7 @@ Other tracking work done this phase:
 
 ## AI attention model (LSTM)
 
-The trained LSTM is live as an opt-in beta: tested on people it never saw, it catches distraction far more often than the rules (68% against 26%) but wrongly flags about 1 in 9 focused moments (the rules about 1 in 100), so the rules stay the default.
+The trained LSTM is the main focus scorer. Tested on people it never saw, it catches distraction far more often than the old hand-set rules (68% against 26%), but it still wrongly flags about 1 in 9 focused moments (the rules about 1 in 100); more training data is the planned fix.
 
 **Data collection.** A recorder page (https://neurofocus.site/pages/model-data.html; not linked from the app, but it links back to the main site) guides a participant through a 20-second look-at-the-screen calibration, then about 6 minutes of tasks, each done twice in random order with beeps: read a text and follow a moving dot (labelled focused); use your phone, look away and act tired (labelled distracted). It saves the 8 tracker numbers per reading to a CSV the participant downloads. No video or pictures are kept and nothing is uploaded. Participants use a code (P01, P02…), never their name, and tick a consent box. Each file records the tracker version so recordings made with different tracker rules are never mixed. Thirteen people are in the live model (P01–P13; the codes were renumbered in December 2026 so they run without gaps). The aim is 25–30 people.
 
@@ -223,7 +223,7 @@ Screen-edge test (focused moments with the head turned a further 10°, 15° and 
 
 Caveats to state: results vary by about ±3 points between training runs with different random starts, so differences smaller than that are not meaningful; per-person results range from 57% (P13) to 95% (P01); participants whose acted "phone" and "tired" tasks barely differed from reading (e.g. P07) are scored low because their readings look focused. These are acted tasks, not real lessons.
 
-**Status and next steps:** collect more recordings (aim 25–30), retrain, and make the model the default only if it leaves focused students alone about 95% of the time. The old placeholder `backend/ai_service.py` (a FastAPI stub that only simulated a score) was removed in December, since the model runs in the browser.
+**Status and next steps:** collect more recordings to reach 20 people, retrain, and aim to leave focused students alone about 95% of the time. The old placeholder `backend/ai_service.py` (a FastAPI stub that only simulated a score) was removed in December, since the model runs in the browser.
 
 ## Online classes: Zoom and Google Meet
 
@@ -243,7 +243,7 @@ Limits: phones are not supported (they pause background pages and block a second
 
 ## Database, security and privacy
 
-All data lives in Supabase PostgreSQL across 20 tables and 2 private file buckets; who can read or change what is enforced by the database itself (Row Level Security and checked functions), not only by the web pages.
+All data lives in Supabase PostgreSQL across 20 tables (16 used by the app, shown in the database diagram; 4 left over from removed or older features) and 2 private file buckets; who can read or change what is enforced by the database itself (Row Level Security and checked functions), not only by the web pages.
 
 **Tables** (useful for the ERD): `profiles`, `classes`, `class_access` (hashed join passwords), `class_members`, `class_sessions` (live sessions), `session_attendance`, `attention_sessions` and `attention_samples` (saved focus, one sample per 5 s), `student_notes` (and the older `class_notes`), `quizzes`, `quiz_questions`, `quiz_participants`, `quiz_answers`, `quiz_camera` (camera on/off reports), `quiz_focus` (focus per question), `ai_usage_limits` (30 assistant requests a day). In the app, quizzes are called **Assessments**. `class_posts`, `assignments` and `assignment_submissions` still exist from the October update but the app no longer uses them. Storage buckets: `avatars` (2 MB, pictures) and `class-files` (20 MB; held old assignment files), both private, opened only through short-lived signed links.
 
@@ -281,12 +281,12 @@ All data lives in Supabase PostgreSQL across 20 tables and 2 private file bucket
 
 ## Testing evidence
 
-424 automated checks in 4 suites all pass, and GitHub Actions runs them on every push to `main` (a green tick or red cross appears next to each commit on GitHub).
+426 automated checks in 4 suites all pass, and GitHub Actions runs them on every push to `main` (a green tick or red cross appears next to each commit on GitHub).
 
 | Suite (in `tests/`) | Checks | What it proves |
 | --- | --- | --- |
 | `access-rules.test.mjs` | 263 | Runs every database update twice in an in-memory PostgreSQL set up like Supabase, then checks who can read and write what: students vs classmates, teachers vs other teachers, signed-out visitors; classes, live sessions, attendance, notes, assessments, assessment camera/focus rules, teacher sign-up, meeting links (incl. 8 look-alike links refused) |
-| `tracking.test.mjs` | 120 | Tracker rules: no face, two faces, out of view, too far, head turn, blinks, looking away; reading states; session numbers; saved samples; Focus coach wording; the browser LSTM against PyTorch's saved values (to 5 decimal places), calibration and the score smoothing |
+| `tracking.test.mjs` | 122 | Frame checks: no face, two faces, out of view, too far, head turn, blinks, looking away; reading states; session numbers; saved samples; Focus coach wording; the browser LSTM against PyTorch's saved values (to 5 decimal places), calibration and the score smoothing |
 | `drowsiness.test.mjs` | 22 | Eyes closed vs eyes not visible; the 0.5 s / 3 s rule; slow blinks never count; eyes-closed time counted as measured, not focused |
 | `meeting-links.test.mjs` | 19 | The page's Zoom/Meet link check accepts and refuses the same links as the database |
 
@@ -315,7 +315,7 @@ The site deploys itself: every push to the `main` branch on GitHub is published 
 | MediaPipe Tasks Vision 0.10.14 | Face landmarks and head pose in the browser |
 | PyTorch 2.8, NumPy 2.0 (Python) | Training and evaluating the LSTM |
 | Chart.js | Charts on dashboards |
-| PGlite + Node.js | In-memory PostgreSQL for the database tests |
+| PGlite + Node.js | A temporary copy of the PostgreSQL database, created only for the database tests |
 | Python dev server (tools/serve.py) | Running the site locally with browser caching turned off |
 
 Accounts and environments: local development runs at http://localhost:8000 (`python3 tools/serve.py`); the live site and local copy use the same Supabase project.
@@ -336,7 +336,7 @@ Limitations to state honestly in the report:
 - **No admin role** and no load testing with many simultaneous students.
 - **Free tiers:** the Supabase free project can pause (it did once in early December, when the keep-awake job ran every 3 days; it now runs daily); the AI assistant has daily limits.
 
-Future work: more recordings (25–30 people) and making the model the default if it leaves focused students alone about 95% of the time; slowly updating the baseline while a student is clearly focused (posture drift); Zoom/Meet attendance sync through their APIs; a browser extension that shows Neuro-Focus inside the meeting page; teacher insight linking assessment focus to correct answers; a usability study; splitting the largest code files before the viva.
+Future work: more recordings, growing the model's data from 13 to 20 people, to cut its wrong flags (aim: leave focused students alone about 95% of the time); slowly updating the baseline while a student is clearly focused (posture drift); Zoom/Meet attendance sync through their APIs; a browser extension that shows Neuro-Focus inside the meeting page; teacher insight linking assessment focus to correct answers; a usability study; splitting the largest code files before the viva.
 
 ## Recent changes log
 
@@ -345,11 +345,12 @@ Phase 2 development ran from 4 October 2026; since mid-November the work went in
 | Date | Change | Summary |
 | --- | --- | --- |
 | 12 Dec 2026 | Focus monitoring redesign | Announcements and assignments removed; quizzes renamed Assessments; teacher Pop out window; Live focus board as one calm list with Trends folded away; homepage, privacy page and README updated |
+| 14 Dec 2026 | Trained model is the only scorer | Hand-set gaze and head rules removed from scoring; the beta switch removed; tracking starts with a 20-second calibration; future goal 20 people |
 | 14 Dec 2026 | Model on 13 people | A 13th recording added; participant codes renumbered P01–P13 without gaps |
 | 4 Dec 2026 | Database restored | The free Supabase project paused between 28 Nov and 2 Dec and was restored; a 13th recording checked |
-| 17 Nov 2026 | Model on 12 people | Two more people added; seed-to-seed variation measured |
+| 17 Nov 2026 | Model on 12 people | Two more people added; results compared across several training runs |
 | 17 Nov 2026 | Screen-edge fix | Training with turned and tilted copies of focused windows; screen-edge test; confirmed on the live site |
-| 17 Nov 2026 | Hosting moved to Vercel | Netlify's free deploy credits ran out; DNS moved; HTTPS on neurofocus.site |
+| 17 Nov 2026 | Hosting moved to Vercel | Netlify's free deploy credits ran out; domain settings moved; HTTPS on neurofocus.site |
 | 16 Nov 2026 | Trained model live (beta) | Opt-in switch; 20-second calibration; score smoothed over about 3 s; trained on 10 people at the time |
 | 16 Nov 2026 | Recorder updates | 20-second calibration step; links to the main site |
 | 16 Nov 2026 | Simpler dashboards | Teacher class cards, one Sessions tab (Attendance and History merged), less text; student pages to match |
@@ -392,7 +393,7 @@ Open questions for the team:
 - [ ] Confirm with the supervisor/coordinators that the stack change (Supabase instead of Laravel/MySQL/FastAPI) is accepted and how to present it.
 - [ ] Confirm how to present the removal of assignment upload (FR-08 in the proposal's Table 2.2).
 - [ ] Ask whether Zoom/Meet attendance sync through their APIs is expected, or whether the floating window and teacher pop-out meet FR-10.
-- [ ] Collect more recordings (aim 25–30 people) and decide whether the final report uses the 13-person results or a later retrain.
+- [ ] Collect more recordings (aim 20 people) and decide whether the final report uses the 13-person results or a later retrain.
 - [ ] Decide whether to run a short usability study (e.g. System Usability Scale) with recording participants.
 - [ ] Take screenshots of each main screen for the user manual and design chapters.
 - [ ] Confirm title-page details (supervisor, IDs, submission date).

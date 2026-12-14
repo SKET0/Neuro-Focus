@@ -31,6 +31,8 @@ export const REASONS = {
   "eyes-not-visible": "Eyes not visible",
   "eyes-closed": "Eyes closed",
   "no-recent-readings": "No recent readings",
+  "calibrating": "Getting to know the student's face (first 20 s)",
+  "starting": "Starting up",
   "older-version": "Recorded by an older version"
 };
 

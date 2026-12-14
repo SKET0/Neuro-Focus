@@ -26,7 +26,7 @@ export const LIMITS = {
   closedYaw: 30,       // eyes closed only counts while the head is turned less than this (degrees)…
   closedPitch: 35,     // …and nodded down less than this (degrees; a drooping head is ~20–25°)
   drowsyMs: 3000,      // eyes closed this long (or more) reads as drowsy
-  drowsyScore: 10      // the score while drowsy: the rules' lowest score
+  drowsyScore: 10      // the score while drowsy: the lowest score
 };
 
 // Goes up whenever a reading's meaning changes, so recordings made with different versions
